@@ -2,40 +2,46 @@
 
 This folder is the source of truth for the Dashboard Apps Script backend.
 
-## What is deployed
+## Source layout
 
-- `Code.gs`: API endpoint, JSONP response, project list reader, operator reader, and list refresh logic.
-- `appsscript.json`: V8 runtime, Tehran timezone, and Web App access configuration.
+- `backend/Code.gs`: JSONP/JSON API endpoint, Google Sheets reader, operator reader, and project-list refresh logic.
+- `backend/appsscript.json`: Apps Script V8 manifest.
+- `.github/workflows/sync-apps-script.yml`: guarded GitHub Actions workflow, following the proven deployment structure used by `PRSPRO2BACKEND-PRODUCTION`.
 
-The backend connects to the existing spreadsheet ID configured in `Code.gs`. It does not create, rename, or delete spreadsheet tabs.
+The deployment workflow builds an isolated temporary `deploy/` directory, copies the manifest and backend source into it, generates `.clasp.json` at runtime, then runs `clasp push --force`. The generated deployment files are not committed.
 
-## Automatic deployment
+## Deployment procedure
 
-After the one-time setup below, every push to `main` that changes `backend/**` automatically:
-1. Pushes the backend files to the configured Apps Script project using clasp.
-2. Creates a new Apps Script version.
-3. Updates the existing Web App deployment.
+Deployment is deliberately manual and protected; a push or merge to `main` does not publish to Google Apps Script.
 
-The frontend's existing `/exec` URL remains unchanged when the same deployment ID is updated.
+1. Open **Actions → Sync and deploy Dashboard backend to Google Apps Script**.
+2. Select `push_only` to transfer source without changing the Web App deployment, or `push_and_deploy` to transfer and publish.
+3. Enable `confirm_production_action`.
+4. For `push_and_deploy`, the repository variable `ALLOW_APPS_SCRIPT_DEPLOY` must be set to `true`.
+5. Check every workflow step and its final conclusion before treating the operation as successful.
 
-## One-time setup (required)
+The existing Web App deployment ID is reused, so its `/exec` URL remains unchanged.
 
-Google does not allow GitHub Actions to access a user's Apps Script project without explicit Google authorization. Complete this once:
+## GitHub Actions configuration
 
-1. Open the target spreadsheet, then **Extensions → Apps Script**. This creates/opens the spreadsheet-bound Apps Script project. No code needs to be pasted manually.
-2. In Apps Script **Project Settings**, copy the **Script ID**.
-3. In Apps Script, create the initial Web App deployment once (Deploy → New deployment → Web app; execute as yourself; access for anyone). Copy the deployment ID from Manage deployments. Keep the existing frontend URL aligned with this deployment's `/exec` URL.
-4. On a trusted computer, install clasp and run `clasp login` with the Google account that owns/has edit access to the script. The resulting `~/.clasprc.json` contains a refresh token. Never commit or share this file.
-5. In GitHub repository **Settings → Secrets and variables → Actions**, add:
-   - `CLASP_CREDENTIALS`: the complete contents of `~/.clasprc.json`.
-   - `GAS_SCRIPT_ID`: the Script ID copied in step 2.
-   - `GAS_DEPLOYMENT_ID`: the deployment ID copied in step 3.
+Repository **Settings → Secrets and variables → Actions**:
 
-After these one-time steps, backend source changes are deployed automatically from GitHub. Google authorization and the initial deployment cannot safely be bypassed.
+- Secret `CLASP_CREDENTIALS`: complete valid contents of the clasp `.clasprc.json` file. The workflow accepts supported clasp v3 and legacy credential layouts and normalizes them without printing secret values.
+- Secret `GAS_SCRIPT_ID`: Script ID of the Dashboard Apps Script project.
+- Secret `GAS_DEPLOYMENT_ID`: existing Web App deployment ID whose URL is configured in the frontend.
+- Variable `ALLOW_APPS_SCRIPT_DEPLOY`: set to the string `true` only when an explicit Web App deployment is authorized; otherwise leave unset or set to `false`.
+
+The GitHub secret values are write-only. If a workflow reports invalid JSON, replace `CLASP_CREDENTIALS` with the complete original file contents; do not paste tokens into issues, pull requests, or chat.
+
+## Google Apps Script setup
+
+The Apps Script project may be standalone. It opens the existing spreadsheet explicitly through `SpreadsheetApp.openById()`; it does not need to be bound to the spreadsheet.
+
+The manifest uses V8, `Asia/Tehran`, executes as the deploying user, and allows anonymous web-app requests because the Dashboard frontend reads the endpoint through JSONP.
 
 ## Safety notes
 
-- The workflow uses `clasp push --force`; treat this Apps Script project as dedicated to this repository. It replaces the remote Apps Script source with the files in this folder.
-- Do not commit credentials, `.clasprc.json`, deployment IDs, or OAuth tokens.
-- The endpoint is publicly callable because the dashboard frontend uses JSONP. Only return data intended to be readable by dashboard users.
-- `refreshProjectList` rebuilds columns A:O in the `List` sheet, preserving the existing manually maintained K and M values as the previous dashboard implementation did. Do not run it until the sheet structure has been verified.
+- `clasp push --force` replaces the remote Apps Script source with the source staged from `backend/`. Keep this Apps Script project dedicated to Dashboard.
+- Never commit `.clasprc.json`, OAuth tokens, or secret values.
+- The endpoint is publicly callable. Return only information intended for Dashboard users.
+- `refreshProjectList` rebuilds columns A:O in the `List` sheet while preserving manually maintained K and M values. Do not invoke it until the sheet structure has been verified.
