@@ -1555,6 +1555,7 @@
 }
 
 function doGet(e) {
+  var callback = e && e.parameter ? String(e.parameter.callback || '') : '';
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const shouldSync = e && e.parameter && e.parameter.sync === '1';
@@ -1564,7 +1565,7 @@ function doGet(e) {
 
     const listSheet = ss.getSheetByName('List') || ss.getSheetByName('داشبورد');
     if (!listSheet) {
-      return jsonOut_({ ok: false, error: 'شیت List پیدا نشد.' });
+      return jsonOut_({ ok: false, error: 'شیت List پیدا نشد.' }, callback);
     }
 
     const sheetGids = {};
@@ -1603,15 +1604,21 @@ function doGet(e) {
       spreadsheetUrl: ss.getUrl(),
       projects: projects,
       operators: operators
-    });
+    }, callback);
   } catch (err) {
-    return jsonOut_({ ok: false, error: String(err && err.message ? err.message : err) });
+    return jsonOut_({ ok: false, error: String(err && err.message ? err.message : err) }, callback);
   }
 }
 
-function jsonOut_(payload) {
+function jsonOut_(payload, callback) {
+  var json = JSON.stringify(payload);
+  if (callback && /^[A-Za-z_$][0-9A-Za-z_$]*$/.test(callback)) {
+    return ContentService
+      .createTextOutput(callback + '(' + json + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
   return ContentService
-    .createTextOutput(JSON.stringify(payload))
+    .createTextOutput(json)
     .setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -2415,9 +2422,51 @@ function refreshProjectList(silent) {
         return saved || GOOGLE_SCRIPT_URL;
       }
 
-      function buildFetchUrl(baseUrl, withSync) {
-        const sep = baseUrl.includes('?') ? '&' : '?';
-        return baseUrl + sep + (withSync ? 'sync=1&' : '') + 't=' + Date.now();
+      function buildFetchUrl(baseUrl, withSync, callbackName) {
+        const params = [];
+        if (withSync) params.push('sync=1');
+        params.push('callback=' + encodeURIComponent(callbackName));
+        params.push('t=' + Date.now());
+        return baseUrl + (baseUrl.includes('?') ? '&' : '?') + params.join('&');
+      }
+
+      // Google Apps Script ContentService redirects responses across Google
+      // domains and may fail CORS fetch() from GitHub Pages. JSONP avoids CORS.
+      function requestJsonp(url, timeoutMs) {
+        return new Promise((resolve, reject) => {
+          const callbackName = '__dashboardJsonp_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+          const script = document.createElement('script');
+          let settled = false;
+          let timeoutId;
+
+          const cleanup = () => {
+            if (timeoutId) clearTimeout(timeoutId);
+            try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
+            script.onerror = null;
+            script.onload = null;
+            script.remove();
+          };
+          const finish = (error, payload) => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            if (error) reject(error);
+            else resolve(payload);
+          };
+
+          window[callbackName] = payload => finish(null, payload);
+          script.async = true;
+          script.onerror = () => finish(new Error('بارگذاری پاسخ Google Apps Script ناموفق بود. آدرس Web App یا دسترسی انتشار را بررسی کنید.'));
+          script.onload = () => {
+            // An older deployment returns plain JSON and does not invoke callback.
+            setTimeout(() => {
+              if (!settled) finish(new Error('نسخه منتشرشده Apps Script هنوز از JSONP پشتیبانی نمی‌کند. کد جدید بخش اتصال را در Apps Script جایگزین و با New version دوباره Deploy کنید.'));
+            }, 150);
+          };
+          timeoutId = setTimeout(() => finish(new Error('زمان انتظار برای پاسخ گوگل‌شیت تمام شد (Timeout).')), timeoutMs);
+          script.src = url.replace('CALLBACK_PLACEHOLDER', encodeURIComponent(callbackName));
+          document.head.appendChild(script);
+        });
       }
 
       // Banner & Toast
@@ -2476,38 +2525,14 @@ function refreshProjectList(silent) {
         $(withSync ? 'iconSyncAll' : 'iconRefresh').classList.add('spinning');
         updateStatusUI('loading', withSync ? 'در حال آپدیت List...' : 'در حال دریافت...');
 
-        const controller = new AbortController();
         const timeoutMs = withSync ? 45000 : 25000;
-        const timer = setTimeout(() => controller.abort(), timeoutMs);
 
         try {
-          const res = await fetch(buildFetchUrl(url, withSync), {
-            method: 'GET',
-            redirect: 'follow',
-            cache: 'no-store',
-            signal: controller.signal
-          });
-          clearTimeout(timer);
-
-          const text = await res.text();
+          const json = await requestJsonp(buildFetchUrl(url, withSync, 'CALLBACK_PLACEHOLDER'), timeoutMs);
           if (showRawInSettings) {
+            const rawText = JSON.stringify(json, null, 2);
             $('rawResponseWrap').style.display = 'block';
-            $('rawResponseBox').textContent = text.slice(0, 6000) + (text.length > 6000 ? '\n... (ادامه خلاصه شد)' : '');
-          }
-
-          if (!res.ok) {
-            throw new Error('پاسخ سرور ناموفق بود (کد HTTP ' + res.status + ').');
-          }
-
-          if (text.trim().startsWith('<')) {
-            throw new Error('سرور به‌جای داده JSON یک صفحه HTML برگرداند. معمولاً یعنی دسترسی وب‌اپ روی «Anyone» تنظیم نشده یا تابع doGet در نسخه منتشرشده وجود ندارد.');
-          }
-
-          let json;
-          try {
-            json = JSON.parse(text);
-          } catch (e) {
-            throw new Error('متن دریافتی از وب‌اپ فرمت JSON استاندارد ندارد.');
+            $('rawResponseBox').textContent = rawText.slice(0, 6000) + (rawText.length > 6000 ? '\n... (ادامه خلاصه شد)' : '');
           }
 
           const parsed = parseRemotePayload(json);
@@ -2540,10 +2565,7 @@ function refreshProjectList(silent) {
           renderAll();
           toast(withSync ? 'شیت List بازسازی و ' + fmtNum(state.projects.length) + ' پروژه بارگذاری شد.' : fmtNum(state.projects.length) + ' پروژه زنده از گوگل‌شیت دریافت شد.', 'success');
         } catch (err) {
-          clearTimeout(timer);
-          const msg = err && err.name === 'AbortError'
-            ? 'زمان انتظار برای پاسخ گوگل‌شیت تمام شد (Timeout). اتصال اینترنت را بررسی و مجدد تلاش کنید.'
-            : (err && err.message ? err.message : 'خطا در برقراری ارتباط با سرور گوگل.');
+          const msg = err && err.message ? err.message : 'خطا در برقراری ارتباط با سرور گوگل.';
 
           if (state.sourceMode === 'cache' && state.lastUpdated) {
             const t = formatTimeFa(state.lastUpdated);
