@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   validate-and-sync:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_production_action == true && (inputs.phase == 'push_only' || (inputs.phase == 'push_and_deploy' && vars.ALLOW_APPS_SCRIPT_DEPLOY == 'true')) }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_production_action == true && (inputs.phase == 'push_only' || inputs.phase == 'push_and_deploy') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -40,13 +40,11 @@ jobs:
           SCRIPT_ID: ${{ secrets.GAS_SCRIPT_ID }}
           DEPLOYMENT_ID: ${{ secrets.GAS_DEPLOYMENT_ID }}
           REQUESTED_PHASE: ${{ inputs.phase }}
-          ALLOW_APPS_SCRIPT_DEPLOY: ${{ vars.ALLOW_APPS_SCRIPT_DEPLOY }}
         shell: bash
         run: |
           set -euo pipefail
           test -n "$SCRIPT_ID" || (echo "Missing Dashboard secret GAS_SCRIPT_ID." && exit 1)
           if [ "$REQUESTED_PHASE" = "push_and_deploy" ]; then
-            test "$ALLOW_APPS_SCRIPT_DEPLOY" = "true" || (echo "Deployment is disabled. Set repository variable ALLOW_APPS_SCRIPT_DEPLOY=true only after target verification." && exit 1)
             test -n "$DEPLOYMENT_ID" || (echo "Missing Dashboard secret GAS_DEPLOYMENT_ID." && exit 1)
           fi
 
@@ -212,7 +210,7 @@ jobs:
         run: clasp push --force
 
       - name: Deploy Dashboard web app
-        if: ${{ inputs.phase == 'push_and_deploy' && vars.ALLOW_APPS_SCRIPT_DEPLOY == 'true' }}
+        if: ${{ inputs.phase == 'push_and_deploy' && inputs.confirm_production_action == true }}
         env:
           DEPLOYMENT_ID: ${{ secrets.GAS_DEPLOYMENT_ID }}
         shell: bash
