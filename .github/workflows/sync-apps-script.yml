@@ -95,8 +95,33 @@ jobs:
           const fs = require('fs');
           const path = require('path');
           const file = path.join(process.env.HOME, '.clasprc.json');
-          let parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
-          if (typeof parsed === 'string') parsed = JSON.parse(parsed);
+          const raw = fs.readFileSync(file, 'utf8').replace(/^\\uFEFF/, '');
+          function safeParse(text, label) {
+            try {
+              return JSON.parse(text);
+            } catch (error) {
+              const match = String(error.message).match(/position (\\d+)/i);
+              const position = match ? Number(match[1]) : -1;
+              const code = position >= 0 && position < text.length
+                ? text.charCodeAt(position) : -1;
+              throw new Error(
+                label + ' is not valid JSON. Length=' + text.length +
+                ', errorPosition=' + position +
+                ', characterCodeAtError=' + code +
+                '. Secret values were not printed. Store the raw contents of .clasprc.json.'
+              );
+            }
+          }
+          let parsed = safeParse(raw.trim(), 'CLASP_CREDENTIALS');
+          if (typeof parsed === 'string') {
+            console.log('Credential diagnostic: Secret is a JSON string, not a JSON object. Checking whether it contains a valid encoded credential document.');
+            parsed = safeParse(parsed, 'The JSON string inside CLASP_CREDENTIALS');
+          }
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+            throw new Error('CLASP_CREDENTIALS must contain a JSON object. The secret values were not printed.');
+          }
+          const topLevelKeys = Object.keys(parsed);
+          console.log('Credential diagnostic: JSON object parsed successfully. Top-level keys: ' + topLevelKeys.join(', '));
           if (parsed && parsed.token && parsed.token.access_token &&
               !parsed.oauth2ClientSettings && !parsed.tokens) {
             parsed = Object.assign({}, parsed.token, {
@@ -110,15 +135,25 @@ jobs:
             const named = Object.entries(parsed.tokens).filter(([, value]) => value);
             if (named.length === 1) parsed.tokens.default = named[0][1];
           }
-          const hasV3 = parsed && parsed.tokens && parsed.tokens.default;
+          const hasV3 = parsed && parsed.tokens && parsed.tokens.default &&
+            parsed.tokens.default.client_id && parsed.tokens.default.client_secret &&
+            parsed.tokens.default.refresh_token;
           const hasLegacyLocal = parsed && parsed.token && parsed.token.access_token &&
             parsed.oauth2ClientSettings && parsed.oauth2ClientSettings.clientId &&
             parsed.oauth2ClientSettings.clientSecret;
           const hasLegacyGlobal = parsed && parsed.access_token && parsed.refresh_token;
           if (!hasV3 && !hasLegacyLocal && !hasLegacyGlobal) {
-            throw new Error('CLASP_CREDENTIALS is not a supported clasp credential file.');
+            const tokenKeys = parsed.tokens && parsed.tokens.default
+              ? Object.keys(parsed.tokens.default) : [];
+            throw new Error(
+              'JSON is valid, but the clasp credential structure is incomplete. ' +
+              'Top-level keys: ' + topLevelKeys.join(', ') +
+              '; tokens.default keys: ' + tokenKeys.join(', ') +
+              '. Required clasp v3 fields include client_id, client_secret and refresh_token. Values were not printed.'
+            );
           }
           fs.writeFileSync(file, JSON.stringify(parsed), { mode: 0o600 });
+          console.log('Credential diagnostic: Supported clasp credential structure validated. Secret values were not printed.');
           NODE
 
       - name: Prepare isolated Dashboard Apps Script source
