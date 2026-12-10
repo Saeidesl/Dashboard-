@@ -96,19 +96,52 @@ jobs:
           const path = require('path');
           const file = path.join(process.env.HOME, '.clasprc.json');
           const raw = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
+          function appendMissingClosers(text) {
+            const stack = [];
+            let inString = false;
+            let escaped = false;
+            for (const ch of text) {
+              if (inString) {
+                if (escaped) escaped = false;
+                else if (ch === '\\') escaped = true;
+                else if (ch === '"') inString = false;
+                continue;
+              }
+              if (ch === '"') inString = true;
+              else if (ch === '{') stack.push('}');
+              else if (ch === '[') stack.push(']');
+              else if (ch === '}' || ch === ']') {
+                if (stack.pop() !== ch) return null;
+              }
+            }
+            // Never guess or complete a value that was cut off inside a JSON string.
+            if (inString || escaped || stack.length === 0) return null;
+            return text + stack.reverse().join('');
+          }
           function safeParse(text, label) {
             try {
               return JSON.parse(text);
             } catch (error) {
-              const match = String(error.message).match(/position (\d+)/i);
+              const repaired = appendMissingClosers(text);
+              if (repaired !== null) {
+                try {
+                  const value = JSON.parse(repaired);
+                  console.log('Credential diagnostic: JSON had only missing closing brackets/braces; safely restored ' +
+                    (repaired.length - text.length) + ' structural character(s). No credential values were changed.');
+                  return value;
+                } catch (_) {
+                  // Continue with the original parse error below.
+                }
+              }
+              const match = String(error.message).match(/position (\\d+)/i);
               const position = match ? Number(match[1]) : -1;
               const code = position >= 0 && position < text.length
                 ? text.charCodeAt(position) : -1;
               throw new Error(
-                label + ' is not valid JSON. Length=' + text.length +
+                label + ' is incomplete or invalid JSON and cannot be safely repaired. Length=' + text.length +
                 ', errorPosition=' + position +
                 ', characterCodeAtError=' + code +
-                '. Secret values were not printed. Store the raw contents of .clasprc.json.'
+                '. Only missing structural closing braces/brackets can be auto-completed; missing credential values cannot be reconstructed. Secret values were not printed.'
               );
             }
           }
