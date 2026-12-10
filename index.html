@@ -3041,7 +3041,11 @@ function refreshProjectList(silent) {
         const includeZero = $('opShowZero').checked;
         const search = $('opSearch').value;
         const allInRole = computeOperatorStats(state.opRoleFilter, true, '');
-        const rows = computeOperatorStats(state.opRoleFilter, includeZero, search);
+        const searchKey = normalizeKey(search);
+        const rows = allInRole.filter(r =>
+          (includeZero || r.total > 0) &&
+          (!searchKey || normalizeKey(r.name).includes(searchKey) || normalizeKey(r.roleLabel).includes(searchKey))
+        );
 
         const activeStaff = allInRole.filter(r => r.total > 0).length;
         const totalTasks = allInRole.reduce((s, r) => s + r.total, 0);
