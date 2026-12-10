@@ -2624,14 +2624,26 @@ function refreshProjectList(silent) {
         const q = normalizeKey(searchTerm || '');
         const rows = [];
         const targetRoles = roleFilter === 'all' ? ROLES : ROLES.filter(r => r.key === roleFilter);
+        const projects = state.projects;
 
         targetRoles.forEach(r => {
-          const names = state.operators[r.key] || [];
-          const roleTotalAssigned = state.projects.filter(p => cleanPersian(p[r.key]) !== '').length;
+          // Index projects once per role instead of filtering the full project
+          // collection separately for every operator name.
+          const projectsByOperator = new Map();
+          let roleTotalAssigned = 0;
 
+          projects.forEach(p => {
+            const name = cleanPersian(p[r.key]);
+            if (!name) return;
+            roleTotalAssigned += 1;
+            if (!projectsByOperator.has(name)) projectsByOperator.set(name, []);
+            projectsByOperator.get(name).push(p);
+          });
+
+          const names = state.operators[r.key] || [];
           names.forEach(name => {
             if (q && !normalizeKey(name).includes(q) && !normalizeKey(r.label).includes(q)) return;
-            const matched = state.projects.filter(p => cleanPersian(p[r.key]) === name);
+            const matched = projectsByOperator.get(name) || [];
             if (!includeZero && matched.length === 0) return;
 
             const done = matched.filter(p => isDoneStage(p.stage)).length;
