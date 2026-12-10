@@ -2562,7 +2562,7 @@ function refreshProjectList(silent) {
           }
 
           populateFilterSelects();
-          renderAll();
+          renderCurrentView();
           toast(withSync ? 'شیت List بازسازی و ' + fmtNum(state.projects.length) + ' پروژه بارگذاری شد.' : fmtNum(state.projects.length) + ' پروژه زنده از گوگل‌شیت دریافت شد.', 'success');
         } catch (err) {
           const msg = err && err.message ? err.message : 'خطا در برقراری ارتباط با سرور گوگل.';
@@ -3319,12 +3319,14 @@ function refreshProjectList(silent) {
         }
       }
 
-      function renderAll() {
+      // Refresh only the visible view after data changes. Hidden views are
+      // rendered when the user opens them through switchView().
+      function renderCurrentView() {
         renderSidebarCounts();
-        renderOverview();
-        renderProjects();
-        renderOperators();
-        renderReportPreview();
+        if (state.currentView === 'overview') renderOverview();
+        else if (state.currentView === 'projects') renderProjects();
+        else if (state.currentView === 'operators') renderOperators();
+        else if (state.currentView === 'reports') renderReportPreview();
       }
 
       // Bind Events
@@ -3522,7 +3524,7 @@ function refreshProjectList(silent) {
               state.lastUpdated = new Date().toISOString();
               updateStatusUI('cache', 'فایل دستی', 'داده بارگذاری‌شده از فایل: ' + file.name);
               populateFilterSelects();
-              renderAll();
+              renderCurrentView();
               hideBanner();
               toast(fmtNum(state.projects.length) + ' پروژه از فایل درون‌ریزی شد.', 'success');
             } catch (err) {
@@ -3574,7 +3576,7 @@ function refreshProjectList(silent) {
 
         populateFilterSelects();
         bindEvents();
-        renderAll();
+        renderCurrentView();
         applyAutoRefresh(localStorage.getItem(STORAGE_KEYS.autoRefresh) || '0');
 
         // Immediately sync live data when DOM is ready (do not block on slow fonts/CDNs)
