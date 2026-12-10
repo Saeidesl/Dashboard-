@@ -40,12 +40,40 @@ jobs:
           printf '%s' "$CLASP_CREDENTIALS" > "$HOME/.clasprc.json"
           chmod 600 "$HOME/.clasprc.json"
 
+      - name: Validate clasp credentials
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const file = process.env.HOME + '/.clasprc.json';
+          let data;
+          try {
+            data = JSON.parse(fs.readFileSync(file, 'utf8'));
+          } catch (error) {
+            console.error('CLASP_CREDENTIALS is not valid JSON.');
+            console.error(error.message);
+            process.exit(1);
+          }
+
+          const credential = data?.tokens?.default;
+          const required = ['type', 'client_id', 'client_secret', 'refresh_token'];
+          const missing = required.filter((key) => !credential?.[key]);
+          if (missing.length) {
+            console.error('CLASP_CREDENTIALS is valid JSON but tokens.default is missing required fields: ' + missing.join(', '));
+            process.exit(1);
+          }
+          if (credential.type !== 'authorized_user') {
+            console.error('tokens.default.type must be "authorized_user".');
+            process.exit(1);
+          }
+          console.log('clasp credential JSON and required fields are valid. Secret values were not printed.');
+          NODE
+
       - name: Configure Apps Script project
         env:
           GAS_SCRIPT_ID: ${{ secrets.GAS_SCRIPT_ID }}
         run: |
           test -n "$GAS_SCRIPT_ID" || (echo "Missing GAS_SCRIPT_ID secret" && exit 1)
-          printf '{"scriptId":"%s","rootDir":"backend"}\n' "$GAS_SCRIPT_ID" > .clasp.json
+          printf '{"scriptId":"%s","rootDir":"backend"}\\n' "$GAS_SCRIPT_ID" > .clasp.json
 
       - name: Push backend source
         run: clasp push --force
