@@ -38,7 +38,7 @@ function doGet(e) {
       sheetGids[sheet.getName().trim()] = sheet.getSheetId();
     });
 
-    var values = listSheet.getDisplayValues();
+    var values = listSheet.getDataRange().getDisplayValues();
     var headers = values.length ? values[0] : [];
     var projects = [];
 
@@ -107,7 +107,7 @@ function readOperatorsSet_(ss) {
   var setSheet = ss.getSheetByName('set');
   if (!setSheet) return result;
 
-  var rows = setSheet.getDisplayValues();
+  var rows = setSheet.getDataRange().getDisplayValues();
   if (rows.length < 2) return result;
 
   var headers = rows[0].map(function(h) {
@@ -175,7 +175,7 @@ function refreshProjectList(silent) {
     var name = sheet.getName().trim();
     if (excluded.indexOf(name) !== -1) return;
 
-    var grid = sheet.getDisplayValues();
+    var grid = sheet.getDataRange().getDisplayValues();
     if (!grid.length) return;
 
     var pick = function(labels) {
