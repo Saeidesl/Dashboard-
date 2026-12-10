@@ -95,12 +95,12 @@ jobs:
           const fs = require('fs');
           const path = require('path');
           const file = path.join(process.env.HOME, '.clasprc.json');
-          const raw = fs.readFileSync(file, 'utf8').replace(/^\\uFEFF/, '');
+          const raw = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
           function safeParse(text, label) {
             try {
               return JSON.parse(text);
             } catch (error) {
-              const match = String(error.message).match(/position (\\d+)/i);
+              const match = String(error.message).match(/position (\d+)/i);
               const position = match ? Number(match[1]) : -1;
               const code = position >= 0 && position < text.length
                 ? text.charCodeAt(position) : -1;
