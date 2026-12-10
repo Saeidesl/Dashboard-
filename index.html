@@ -1,0 +1,3571 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>داشبورد مدیریتی و گزارش‌گیری تولید پوشاک</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --bg-subtle: #e2e8f0;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --sidebar-bg: #0f172a;
+      --sidebar-surface: #1e293b;
+      --sidebar-border: rgba(148, 163, 184, 0.16);
+      --sidebar-text: #cbd5e1;
+      --sidebar-muted: #94a3b8;
+      --sidebar-active-bg: linear-gradient(135deg, #4f46e5, #3b82f6);
+      --sidebar-width: 268px;
+
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: rgba(79, 70, 229, 0.1);
+      --secondary: #0ea5e9;
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.12);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.13);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
+      --cyan: #0891b2;
+      --cyan-soft: rgba(8, 145, 178, 0.12);
+      --slate-soft: rgba(100, 116, 139, 0.14);
+
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.1);
+      --shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.22);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-subtle: #1e293b;
+      --surface: #111827;
+      --surface-alt: #162032;
+      --surface-hover: #1e293b;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --sidebar-bg: #070c17;
+      --sidebar-surface: #111827;
+      --sidebar-border: rgba(148, 163, 184, 0.12);
+
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --primary-soft: rgba(99, 102, 241, 0.18);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.18);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.18);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.18);
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(34, 211, 238, 0.18);
+      --slate-soft: rgba(148, 163, 184, 0.16);
+
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: var(--sidebar-width);
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--sidebar-border);
+      z-index: 50;
+      transition: transform var(--transition);
+    }
+
+    .sidebar-header {
+      padding: 20px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--sidebar-border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--sidebar-muted);
+    }
+
+    .sidebar-close {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--sidebar-border);
+      color: var(--sidebar-text);
+      border-radius: 8px;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .sidebar-nav {
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--sidebar-muted);
+      padding: 8px 12px 4px;
+      letter-spacing: 0.2px;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      padding: 11px 13px;
+      border: none;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--sidebar-text);
+      font-weight: 500;
+      font-size: 13.5px;
+      cursor: pointer;
+      text-align: right;
+      transition: background var(--transition), color var(--transition), transform var(--transition);
+    }
+
+    .nav-btn svg { width: 19px; height: 19px; flex-shrink: 0; opacity: 0.85; }
+    .nav-btn:hover { background: var(--sidebar-surface); color: #fff; }
+    .nav-btn.active {
+      background: var(--sidebar-active-bg);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.32);
+    }
+    .nav-btn.active svg { opacity: 1; }
+
+    .nav-count {
+      margin-right: auto;
+      background: rgba(255, 255, 255, 0.11);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 999px;
+      min-width: 24px;
+      text-align: center;
+    }
+    .nav-btn.active .nav-count { background: rgba(255, 255, 255, 0.24); color: #fff; }
+
+    .sidebar-footer {
+      padding: 14px;
+      border-top: 1px solid var(--sidebar-border);
+    }
+
+    .mini-summary {
+      background: var(--sidebar-surface);
+      border: 1px solid var(--sidebar-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mini-stat-label { font-size: 10.5px; color: var(--sidebar-muted); }
+    .mini-stat-val { font-size: 16px; font-weight: 800; color: #fff; line-height: 1.3; }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(2px);
+      z-index: 40;
+    }
+    .sidebar-backdrop.open { display: block; }
+
+    /* Main Layout */
+    .main-area {
+      flex: 1;
+      margin-right: var(--sidebar-width);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .page-heading { margin: 0; font-size: 18px; font-weight: 800; line-height: 1.25; }
+    .page-sub { font-size: 12px; color: var(--text-muted); }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Status Pill */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .status-pill.live { background: var(--success-soft); border-color: color-mix(in srgb, var(--success) 30%, transparent); color: var(--success); }
+    .status-pill.live .status-dot { background: var(--success); box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 25%, transparent); }
+
+    .status-pill.loading { background: var(--primary-soft); border-color: color-mix(in srgb, var(--primary) 30%, transparent); color: var(--primary); }
+    .status-pill.loading .status-dot { background: var(--primary); animation: pulse 1s infinite; }
+
+    .status-pill.cache { background: var(--warning-soft); border-color: color-mix(in srgb, var(--warning) 30%, transparent); color: var(--warning); }
+    .status-pill.cache .status-dot { background: var(--warning); }
+
+    .status-pill.error { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 30%, transparent); color: var(--danger); }
+    .status-pill.error .status-dot { background: var(--danger); }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.45; }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spinning { animation: spin 0.85s linear infinite; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+      white-space: nowrap;
+    }
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .btn:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+    .btn-success:hover:not(:disabled) { opacity: 0.92; }
+
+    .btn-danger-outline {
+      color: var(--danger);
+      border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+    }
+    .btn-danger-outline:hover:not(:disabled) { background: var(--danger-soft); }
+
+    .btn-icon { width: 36px; height: 36px; padding: 0; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-sm svg { width: 14px; height: 14px; }
+
+    /* Content Wrapper */
+    .content {
+      padding: 22px 24px 40px;
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .view { display: none; animation: fadeIn 180ms ease-out; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Alert Banner */
+    .banner {
+      display: none;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+      font-size: 13px;
+      border: 1px solid transparent;
+    }
+    .banner.show { display: flex; }
+    .banner.warn { background: var(--warning-soft); border-color: color-mix(in srgb, var(--warning) 35%, transparent); color: var(--text); }
+    .banner.err { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 35%, transparent); color: var(--text); }
+    .banner-body { flex: 1; }
+    .banner-title { font-weight: 700; margin-bottom: 2px; }
+    .banner-desc { font-size: 12.2px; color: var(--text-secondary); }
+    .banner-close { background: none; border: none; cursor: pointer; font-size: 18px; line-height: 1; color: var(--text-muted); padding: 2px 6px; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .card-body { padding: 18px 20px; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-xs);
+      position: relative;
+      overflow: hidden;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: 3px;
+      background: var(--accent, var(--primary));
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .kpi-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft, var(--primary-soft));
+      color: var(--accent, var(--primary));
+      flex-shrink: 0;
+    }
+    .kpi-icon svg { width: 18px; height: 18px; }
+    .kpi-value { font-size: 24px; font-weight: 900; line-height: 1.15; letter-spacing: -0.3px; }
+    .kpi-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 5px; }
+
+    /* Charts Grid */
+    .charts-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .chart-box {
+      position: relative;
+      height: 290px;
+      width: 100%;
+    }
+    .chart-box-sm { height: 260px; }
+
+    /* Pills / Segmented controls */
+    .pill-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition);
+    }
+    .pill-btn:hover { color: var(--text); }
+    .pill-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+    }
+
+    /* Filters Bar */
+    .filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding: 14px 18px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .input, .select {
+      height: 37px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .input:focus, .select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .input-search {
+      min-width: 230px;
+      flex: 1;
+      max-width: 340px;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-label input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+      min-width: 640px;
+    }
+
+    table.data-table th {
+      background: var(--surface-alt);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 12px;
+      text-align: right;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    table.data-table th.sortable { cursor: pointer; }
+    table.data-table th.sortable:hover { color: var(--primary); background: var(--surface-hover); }
+    table.data-table th.sorted { color: var(--primary); }
+    .sort-arrow { display: inline-block; margin-right: 4px; font-size: 10px; opacity: 0.7; }
+
+    table.data-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    table.data-table tbody tr { transition: background 120ms ease; }
+    table.data-table tbody tr:hover { background: var(--surface-hover); }
+    table.data-table tbody tr:last-child td { border-bottom: none; }
+
+    table.data-table tfoot td {
+      background: var(--surface-alt);
+      font-weight: 800;
+      padding: 11px 12px;
+      border-top: 2px solid var(--border-strong);
+      color: var(--text);
+    }
+
+    .cell-model-title { font-weight: 700; color: var(--text); }
+    .cell-model-sub { font-size: 11.3px; color: var(--text-muted); margin-top: 1px; }
+    .cell-num { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+    .cell-date { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--text-secondary); white-space: nowrap; direction: ltr; text-align: right; }
+
+    /* Badges & Code Chips */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+    .stage-sewing { background: var(--primary-soft); color: var(--primary); }
+    .stage-ready { background: var(--cyan-soft); color: var(--cyan); }
+    .stage-cut { background: var(--warning-soft); color: var(--warning); }
+    .stage-approved { background: var(--purple-soft); color: var(--purple); }
+    .stage-sample { background: rgba(236, 72, 153, 0.13); color: #db2777; }
+    .stage-pattern { background: rgba(14, 165, 233, 0.14); color: #0284c7; }
+    .stage-packing { background: rgba(20, 184, 166, 0.14); color: #0d9488; }
+    .stage-done { background: var(--success-soft); color: var(--success); }
+    .stage-defined { background: var(--slate-soft); color: var(--text-muted); }
+
+    [data-theme="dark"] .stage-sample { color: #f472b6; }
+    [data-theme="dark"] .stage-pattern { color: #38bdf8; }
+    [data-theme="dark"] .stage-packing { color: #2dd4bf; }
+
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+    .code-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 7px;
+      border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11.8px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: transform 120ms ease, background 120ms ease, color 120ms ease;
+    }
+    .code-chip:hover { background: var(--primary); color: #fff; transform: translateY(-1px); }
+
+    .role-badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 11.3px;
+      font-weight: 700;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .progress-cell { display: flex; align-items: center; gap: 8px; min-width: 120px; }
+    .progress-track { flex: 1; height: 7px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; background: var(--primary); transition: width 350ms ease; }
+    .progress-pct { font-size: 11.5px; font-weight: 700; color: var(--text-secondary); min-width: 36px; text-align: left; font-variant-numeric: tabular-nums; }
+
+    .days-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: var(--slate-soft);
+      color: var(--text-secondary);
+    }
+    .days-pill.warn { background: var(--warning-soft); color: var(--warning); }
+    .days-pill.high { background: var(--danger-soft); color: var(--danger); }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      padding: 20px;
+      overflow-y: auto;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-dialog {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 920px;
+      margin: 18px auto;
+      overflow: hidden;
+      animation: modalIn 200ms ease-out;
+    }
+    @keyframes modalIn { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+    .modal-header {
+      padding: 18px 24px;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .modal-body { padding: 22px 24px; }
+    .spec-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .spec-meta-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 13px;
+    }
+    .spec-meta-label { font-size: 11px; color: var(--text-muted); }
+    .spec-meta-val { font-size: 14px; font-weight: 800; margin-top: 2px; }
+
+    .spec-section-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      margin: 20px 0 11px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text);
+    }
+
+    /* Timeline */
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .tl-item {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 9px 11px;
+      position: relative;
+      border-right: 3px solid var(--border-strong);
+    }
+    .tl-item.done {
+      border-right-color: var(--success);
+      background: color-mix(in srgb, var(--success) 6%, var(--surface));
+    }
+    .tl-item.current {
+      border-right-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 9%, var(--surface));
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 30%, transparent);
+    }
+    .tl-name { font-size: 11.5px; font-weight: 700; color: var(--text); }
+    .tl-date { font-size: 11.3px; color: var(--text-muted); margin-top: 3px; direction: ltr; text-align: right; font-variant-numeric: tabular-nums; }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .team-box {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .team-role { font-size: 11px; color: var(--text-muted); }
+    .team-name { font-size: 13.5px; font-weight: 800; margin-top: 2px; }
+
+    .spec-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .swatch-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .swatch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .swatch-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(15, 23, 42, 0.22);
+      flex-shrink: 0;
+    }
+
+    /* Reports Builder */
+    .cols-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .report-print-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 20px;
+      border-bottom: 2px solid var(--border-strong);
+      background: var(--surface-alt);
+    }
+    .report-print-meta { font-size: 12px; color: var(--text-muted); text-align: left; }
+
+    .print-signatures {
+      display: none;
+      margin-top: 34px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      text-align: center;
+      font-size: 12px;
+      color: #334155;
+    }
+    .sig-line { margin-top: 38px; border-top: 1px dashed #64748b; padding-top: 6px; }
+
+    /* Settings */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+    }
+    .field-group { margin-bottom: 14px; }
+    .field-label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+    .field-help { font-size: 11.7px; color: var(--text-muted); margin-top: 5px; }
+    .url-input { width: 100%; direction: ltr; text-align: left; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+
+    .code-block {
+      background: #0b1120;
+      color: #e2e8f0;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 14px;
+      direction: ltr;
+      text-align: left;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.8px;
+      line-height: 1.55;
+      max-height: 360px;
+      overflow: auto;
+      white-space: pre;
+    }
+
+    .steps-list {
+      margin: 0;
+      padding-right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12.8px;
+      color: var(--text-secondary);
+    }
+    .steps-list strong { color: var(--text); }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+    }
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 15px;
+      border-radius: 11px;
+      font-size: 12.8px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      border-right: 4px solid var(--primary);
+      animation: fadeIn 180ms ease;
+    }
+    .toast.success { border-right-color: var(--success); }
+    .toast.error { border-right-color: var(--danger); }
+    .toast.warn { border-right-color: var(--warning); }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    .mt-18 { margin-top: 18px; }
+    .mb-18 { margin-bottom: 18px; }
+    .flex-gap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Responsive */
+    @media (max-width: 1280px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .charts-grid-2 { grid-template-columns: 1fr; }
+      .settings-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 960px) {
+      .sidebar { transform: translateX(100%); }
+      .sidebar.open { transform: translateX(0); box-shadow: var(--shadow-lg); }
+      .sidebar-close { display: grid; }
+      .menu-toggle { display: grid; }
+      .main-area { margin-right: 0; }
+      .topbar { padding: 12px 14px; }
+      .content { padding: 16px 14px 32px; }
+      .kpi-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .spec-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .spec-two-col { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-value { font-size: 20px; }
+      .hide-xs { display: none; }
+    }
+
+    /* Print */
+    @media print {
+      body { background: #fff !important; color: #0f172a !important; font-size: 11px; }
+      .sidebar, .topbar, .sidebar-backdrop, .toast-stack, .no-print, .banner { display: none !important; }
+      .main-area { margin-right: 0 !important; }
+      .content { padding: 0 !important; max-width: 100% !important; }
+      .card { border: 1px solid #cbd5e1 !important; box-shadow: none !important; border-radius: 6px !important; }
+      table.data-table { min-width: 0 !important; font-size: 10.5px; }
+      table.data-table th, table.data-table td { padding: 6px 7px !important; border-color: #cbd5e1 !important; }
+      .print-signatures { display: grid !important; }
+
+      body.printing-modal .app-shell { display: none !important; }
+      body.printing-modal .modal-overlay {
+        position: static !important;
+        display: block !important;
+        background: #fff !important;
+        padding: 0 !important;
+      }
+      body.printing-modal .modal-dialog {
+        box-shadow: none !important;
+        border: 1px solid #94a3b8 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+      body.printing-modal .modal-header {
+        background: #0f172a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .badge, .tl-item, .swatch-dot {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="منوی اصلی">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-mark">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">کنترل تولید پوشاک</div>
+            <div class="brand-sub">داشبورد مدیریتی و گزارش‌گیری</div>
+          </div>
+        </div>
+        <button class="sidebar-close" id="sidebarClose" aria-label="بستن منو">✕</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">پایش و تحلیل</div>
+        <button class="nav-btn active" data-view="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>نمای کلی داشبورد</span>
+        </button>
+        <button class="nav-btn" data-view="projects">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+          <span>لیست پروژه‌ها</span>
+          <span class="nav-count" id="navProjectsCount">0</span>
+        </button>
+        <button class="nav-btn" data-view="operators">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>عملکرد اپراتورها</span>
+          <span class="nav-count" id="navOperatorsCount">0</span>
+        </button>
+
+        <div class="nav-section-label">خروجی و سیستم</div>
+        <button class="nav-btn" data-view="reports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>گزارش‌ساز و خروجی</span>
+        </button>
+        <button class="nav-btn" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>اتصال گوگل‌شیت</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="mini-summary">
+          <div>
+            <div class="mini-stat-label">پروژه فعال</div>
+            <div class="mini-stat-val" id="sideActiveCount">۰</div>
+          </div>
+          <div>
+            <div class="mini-stat-label">مجموع تیراژ</div>
+            <div class="mini-stat-val" id="sideTotalQty">۰</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-right">
+          <button class="menu-toggle" id="menuToggle" aria-label="باز کردن منو">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 class="page-heading" id="pageHeading">نمای کلی داشبورد</h1>
+            <div class="page-sub" id="pageSub">در حال همگام‌سازی با فایل اطلاعات پروژه‌ها...</div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="status-pill loading" id="statusPill" title="وضعیت اتصال به Google Sheets">
+            <span class="status-dot"></span>
+            <span id="statusText">در حال دریافت...</span>
+          </div>
+          <button class="btn btn-primary" id="btnRefresh" title="دریافت آخرین داده‌های شیت List">
+            <svg id="iconRefresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            <span class="hide-xs">به‌روزرسانی</span>
+          </button>
+          <button class="btn" id="btnSyncAll" title="ابتدا شیت List را در گوگل‌شیت بازسازی کرده و سپس دریافت می‌کند">
+            <svg id="iconSyncAll" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <span class="hide-xs">آپدیت List</span>
+          </button>
+          <button class="btn btn-icon" id="btnTheme" title="تغییر تم روشن / تیره" aria-label="تغییر تم">
+            <svg id="iconTheme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Global Alert Banner -->
+        <div class="banner" id="alertBanner" role="status">
+          <div id="alertIcon" style="font-size:18px;line-height:1.2;">⚠️</div>
+          <div class="banner-body">
+            <div class="banner-title" id="alertTitle"></div>
+            <div class="banner-desc" id="alertDesc"></div>
+          </div>
+          <button class="banner-close" id="alertClose" aria-label="بستن اعلان">×</button>
+        </div>
+
+        <!-- VIEW 1: OVERVIEW -->
+        <section class="view active" id="view-overview">
+          <div class="kpi-grid" id="overviewKpis"></div>
+
+          <div class="charts-grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">توزیع مراحل تولید</h2>
+                  <div class="card-subtitle">روی هر بخش کلیک کنید تا پروژه‌های آن فیلتر شوند</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="chart-box chart-box-sm"><canvas id="chartStages"></canvas></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">عملکرد و حجم کار اپراتورها</h2>
+                  <div class="card-subtitle">مقایسه تعداد کار انجام‌شده یا تیراژ مرتبط</div>
+                </div>
+                <div class="flex-gap">
+                  <div class="pill-group" id="chartOpMetricGroup">
+                    <button class="pill-btn active" data-metric="count">تعداد پروژه</button>
+                    <button class="pill-btn" data-metric="qty">تیراژ</button>
+                  </div>
+                </div>
+              </div>
+              <div class="filters-bar" style="padding:10px 18px;">
+                <div class="pill-group" id="chartOpRoleGroup">
+                  <button class="pill-btn active" data-role="all">همه نقش‌ها</button>
+                  <button class="pill-btn" data-role="designer">طراح</button>
+                  <button class="pill-btn" data-role="patternMaker">الگو ساز</button>
+                  <button class="pill-btn" data-role="sampleMaker">نمونه دوز</button>
+                  <button class="pill-btn" data-role="cutter">برشکار</button>
+                  <button class="pill-btn" data-role="sewer">دوزنده</button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="chart-box chart-box-sm"><canvas id="chartOperators"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-18">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">وضعیت لحظه‌ای کدها در هر مرحله</h2>
+                <div class="card-subtitle">برای مشاهده شناسنامه کامل هر مدل روی کد آن کلیک کنید</div>
+              </div>
+              <button class="btn btn-sm" data-goto="reports">خروجی گزارش</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>مرحله فرآیند</th>
+                    <th>تعداد پروژه</th>
+                    <th>سهم از کل</th>
+                    <th>مجموع تیراژ</th>
+                    <th>کدهای مستقر در این مرحله</th>
+                  </tr>
+                </thead>
+                <tbody id="stageTableBody"></tbody>
+                <tfoot id="stageTableFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">مقایسه تیراژ پروژه‌ها</h2>
+                <div class="card-subtitle">رنگ هر ستون نشان‌دهنده مرحله فعلی پروژه است</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-box"><canvas id="chartQty"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: PROJECTS -->
+        <section class="view" id="view-projects">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">لیست جامع پروژه‌ها</h2>
+                <div class="card-subtitle" id="projectsCountLabel">نمایش تمام پروژه‌ها</div>
+              </div>
+              <div class="flex-gap">
+                <button class="btn btn-sm" id="btnResetProjFilters">پاک‌سازی فیلترها</button>
+                <button class="btn btn-sm btn-success" id="btnQuickCsv">خروجی اکسل (CSV)</button>
+              </div>
+            </div>
+            <div class="filters-bar">
+              <input type="search" class="input input-search" id="fSearch" placeholder="جستجو بر اساس کد، عنوان، پارچه یا نام اپراتور..." />
+              <select class="select" id="fStage"><option value="">همه مراحل</option></select>
+              <select class="select" id="fDesigner"><option value="">همه طراحان</option></select>
+              <select class="select" id="fPattern"><option value="">همه الگوسازان</option></select>
+              <select class="select" id="fSample"><option value="">همه نمونه‌دوزان</option></select>
+              <select class="select" id="fCutter"><option value="">همه برشکاران</option></select>
+              <select class="select" id="fSewer"><option value="">همه دوزندگان</option></select>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="projectsTable">
+                <thead>
+                  <tr>
+                    <th class="sortable sorted" data-sort="code">کد <span class="sort-arrow">▲</span></th>
+                    <th class="sortable" data-sort="title">عنوان و پارچه <span class="sort-arrow"></span></th>
+                    <th class="sortable" data-sort="designer">طراح <span class="sort-arrow"></span></th>
+                    <th class="sortable" data-sort="patternMaker">الگو ساز <span class="sort-arrow"></span></th>
+                    <th class="sortable" data-sort="sampleMaker">نمونه دوز <span class="sort-arrow"></span></th>
+                    <th class="sortable" data-sort="cutter">برشکار <span class="sort-arrow"></span></th>
+                    <th class="sortable" data-sort="cutEnd">پایان برش <span class="sort-arrow"></span></th>
+                    <th class="sortable" data-sort="qty">تعداد <span class="sort-arrow"></span></th>
+                    <th class="sortable" data-sort="sewer">دوزنده <span class="sort-arrow"></span></th>
+                    <th class="sortable" data-sort="sewStart">شروع دوخت <span class="sort-arrow"></span></th>
+                    <th class="sortable" data-sort="sewEnd">پایان دوخت <span class="sort-arrow"></span></th>
+                    <th class="sortable" data-sort="elapsedDays">روز <span class="sort-arrow"></span></th>
+                    <th class="sortable" data-sort="stage">مرحله فعلی <span class="sort-arrow"></span></th>
+                    <th>عملیات</th>
+                  </tr>
+                </thead>
+                <tbody id="projectsTableBody"></tbody>
+                <tfoot id="projectsTableFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: OPERATORS -->
+        <section class="view" id="view-operators">
+          <div class="kpi-grid-4" id="operatorKpis"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">گزارش عملکرد اپراتورها به تفکیک نقش</h2>
+                <div class="card-subtitle">فهرست ترکیبی از تب تنظیمات (set) و تمام پروژه‌های ثبت‌شده</div>
+              </div>
+              <div class="pill-group" id="opRoleTabs">
+                <button class="pill-btn active" data-role="all">همه نقش‌ها</button>
+                <button class="pill-btn" data-role="designer">طراحان</button>
+                <button class="pill-btn" data-role="patternMaker">الگوسازان</button>
+                <button class="pill-btn" data-role="sampleMaker">نمونه‌دوزان</button>
+                <button class="pill-btn" data-role="cutter">برشکاران</button>
+                <button class="pill-btn" data-role="sewer">دوزندگان</button>
+              </div>
+            </div>
+            <div class="filters-bar">
+              <input type="search" class="input input-search" id="opSearch" placeholder="جستجوی نام اپراتور..." />
+              <label class="check-label">
+                <input type="checkbox" id="opShowZero" checked />
+                نمایش افراد بدون پروژه (۰ کار)
+              </label>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>نقش سازمانی</th>
+                    <th>نام اپراتور / واحد</th>
+                    <th>تعداد کل پروژه</th>
+                    <th>در حال اجرا</th>
+                    <th>تکمیل‌شده</th>
+                    <th>مجموع تیراژ</th>
+                    <th>سهم از نقش</th>
+                    <th>کدهای انجام‌شده</th>
+                  </tr>
+                </thead>
+                <tbody id="operatorsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: REPORTS -->
+        <section class="view" id="view-reports">
+          <div class="card mb-18 no-print">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">تنظیمات گزارش‌ساز سفارشی</h2>
+                <div class="card-subtitle">نوع گزارش، فیلترها و ستون‌های دلخواه را انتخاب و سپس چاپ یا ذخیره کنید</div>
+              </div>
+              <div class="flex-gap">
+                <button class="btn btn-sm" id="btnCopyTsv">کپی جدول</button>
+                <button class="btn btn-sm btn-success" id="btnExportReportCsv">خروجی اکسل (CSV)</button>
+                <button class="btn btn-sm btn-primary" id="btnPrintReport">چاپ / ذخیره PDF</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="flex-gap" style="margin-bottom:14px;">
+                <select class="select" id="repType" style="min-width:210px;font-weight:700;">
+                  <option value="projects">گزارش جامع پروژه‌ها</option>
+                  <option value="operators">گزارش عملکرد اپراتورها</option>
+                  <option value="stages">گزارش خلاصه مراحل تولید</option>
+                  <option value="timeline">گزارش زمان‌بندی و خرجکار</option>
+                </select>
+                <input type="text" class="input" id="repTitleInput" placeholder="عنوان سربرگ گزارش" style="flex:1;min-width:220px;" />
+                <input type="text" class="input" id="repNoteInput" placeholder="توضیح کوتاه / نام تهیه کننده (اختیاری)" style="flex:1;min-width:200px;" />
+              </div>
+
+              <div class="flex-gap" id="repFiltersWrap" style="margin-bottom:14px;">
+                <select class="select" id="rfStage"><option value="">همه مراحل</option></select>
+                <select class="select" id="rfDesigner"><option value="">همه طراحان</option></select>
+                <select class="select" id="rfPattern"><option value="">همه الگوسازان</option></select>
+                <select class="select" id="rfSample"><option value="">همه نمونه‌دوزان</option></select>
+                <select class="select" id="rfCutter"><option value="">همه برشکاران</option></select>
+                <select class="select" id="rfSewer"><option value="">همه دوزندگان</option></select>
+                <label class="check-label">
+                  <input type="checkbox" id="rfOnlyWithQty" />
+                  فقط پروژه‌های دارای تیراژ
+                </label>
+              </div>
+
+              <div class="flex-gap" id="repOpFiltersWrap" style="display:none;margin-bottom:14px;">
+                <select class="select" id="rfOpRole">
+                  <option value="all">همه نقش‌ها</option>
+                  <option value="designer">طراحان</option>
+                  <option value="patternMaker">الگوسازان</option>
+                  <option value="sampleMaker">نمونه‌دوزان</option>
+                  <option value="cutter">برشکاران</option>
+                  <option value="sewer">دوزندگان</option>
+                </select>
+                <label class="check-label">
+                  <input type="checkbox" id="rfOpShowZero" checked />
+                  نمایش افراد بدون پروژه
+                </label>
+              </div>
+
+              <div class="flex-gap" style="justify-content:space-between;margin-bottom:8px;">
+                <span style="font-size:12.5px;font-weight:700;color:var(--text-secondary);">انتخاب ستون‌های گزارش:</span>
+                <div class="flex-gap">
+                  <button class="btn btn-sm" id="btnColsAll">انتخاب همه</button>
+                  <button class="btn btn-sm" id="btnColsDefault">پیش‌فرض</button>
+                </div>
+              </div>
+              <div class="cols-grid" id="repColsGrid"></div>
+            </div>
+          </div>
+
+          <div class="card" id="reportPrintable">
+            <div class="report-print-head">
+              <div>
+                <h2 class="card-title" id="repPreviewTitle" style="font-size:17px;">گزارش جامع پروژه‌ها</h2>
+                <div class="card-subtitle" id="repPreviewNote">سیستم کنترل و مدیریت تولید پوشاک</div>
+              </div>
+              <div class="report-print-meta" id="repPreviewMeta"></div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead id="repThead"></thead>
+                <tbody id="repTbody"></tbody>
+                <tfoot id="repTfoot"></tfoot>
+              </table>
+            </div>
+            <div style="padding:0 24px 24px;">
+              <div class="print-signatures">
+                <div><div class="sig-line">تنظیم‌کننده گزارش</div></div>
+                <div><div class="sig-line">سرپرست تولید</div></div>
+                <div><div class="sig-line">تأیید مدیر مجموعه</div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: SETTINGS -->
+        <section class="view" id="view-settings">
+          <div class="settings-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">اتصال زنده به Google Apps Script</h2>
+                  <div class="card-subtitle">لینک وب‌اپ شما به‌صورت پیش‌فرض داخل همین فایل ذخیره شده است</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="field-group">
+                  <label class="field-label" for="scriptUrlInput">نشانی Web App URL (منتهی به /exec)</label>
+                  <input type="url" class="input url-input" id="scriptUrlInput" />
+                  <div class="field-help">در هر بار باز شدن صفحه، اطلاعات به‌طور خودکار از این نشانی خوانده می‌شوند.</div>
+                </div>
+
+                <div class="flex-gap mb-18">
+                  <button class="btn btn-primary" id="btnSaveUrl">ذخیره و دریافت زنده</button>
+                  <button class="btn" id="btnTestUrl">تست و نمایش پاسخ خام</button>
+                  <button class="btn" id="btnRestoreDefaultUrl">بازگشت به لینک پیش‌فرض</button>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="autoRefreshSelect">به‌روزرسانی خودکار دوره‌ای (هنگام باز بودن صفحه)</label>
+                  <select class="select" id="autoRefreshSelect" style="min-width:200px;">
+                    <option value="0">غیرفعال (فقط هنگام باز شدن / دکمه)</option>
+                    <option value="120000">هر ۲ دقیقه</option>
+                    <option value="300000">هر ۵ دقیقه</option>
+                    <option value="900000">هر ۱۵ دقیقه</option>
+                  </select>
+                </div>
+
+                <div id="rawResponseWrap" style="display:none;margin-top:14px;">
+                  <div class="field-label">پاسخ خام دریافتی از سرور (جهت عیب‌یابی):</div>
+                  <pre class="code-block" id="rawResponseBox" style="max-height:220px;"></pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">پشتیبان‌گیری و درون‌ریزی دستی</h2>
+                  <div class="card-subtitle">استفاده در زمان آفلاین یا انتقال داده</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="flex-gap mb-18">
+                  <label class="btn" style="cursor:pointer;">
+                    درون‌ریزی CSV / JSON
+                    <input type="file" id="fileImport" accept=".csv,.json,text/csv,application/json" hidden />
+                  </label>
+                  <button class="btn" id="btnExportJson">دانلود پشتیبان JSON</button>
+                  <button class="btn btn-danger-outline" id="btnClearCache">پاک‌سازی کش مرورگر</button>
+                </div>
+
+                <div style="border-top:1px solid var(--border);padding-top:14px;">
+                  <div class="field-label">راهنمای سریع انتشار روی GitHub Pages</div>
+                  <ol class="steps-list">
+                    <li>فایل <strong>index.html</strong> را در شاخه اصلی مخزن گیت‌هاب خود آپلود (یا جایگزین) کنید.</li>
+                    <li>وارد بخش <strong>Settings ← Pages</strong> شوید و شاخه <strong>main</strong> و پوشه <strong>/ (root)</strong> را ذخیره نمایید.</li>
+                    <li>پس از ۱ دقیقه آدرس سایت شما آماده است و با هر بار باز کردن، آخرین اطلاعات شیت دریافت می‌شود.</li>
+                    <li>اگر در تست اتصال خطای دسترسی یا صفحه HTML دیدید، در Apps Script گزینه <strong>Who has access</strong> را روی <strong>Anyone</strong> بگذارید و نسخه جدید (New version) را Deploy کنید.</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mt-18">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">کد پیشنهادی یکپارچه Google Apps Script (در صورت نیاز به ارتقا)</h2>
+                <div class="card-subtitle">اگر اتصال فعلی شما کار می‌کند نیازی به تغییر نیست؛ این نسخه هر ۲۹ ستون شیت List، لیست اپراتورهای set، لینک هر شیت و دکمه «آپدیت List» را کامل پشتیبانی می‌کند</div>
+              </div>
+              <button class="btn btn-sm btn-primary" id="btnCopyGas">کپی کامل کد</button>
+            </div>
+            <div class="card-body">
+              <pre class="code-block" id="gasCodeDisplay"></pre>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Project Spec Sheet Modal -->
+  <div class="modal-overlay" id="specModal" role="dialog" aria-modal="true" aria-labelledby="specTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <div style="font-size:12px;opacity:0.8;" id="specCodeBadge">شناسنامه پروژه</div>
+          <h2 style="margin:2px 0 0;font-size:18px;font-weight:800;" id="specTitle">—</h2>
+        </div>
+        <div class="flex-gap no-print">
+          <a class="btn btn-sm" id="specSheetLink" href="#" target="_blank" rel="noopener" style="display:none;background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.28);color:#fff;">باز کردن در شیت</a>
+          <button class="btn btn-sm" id="btnPrintSpec" style="background:#fff;color:#0f172a;border-color:#fff;">چاپ شناسنامه</button>
+          <button class="btn btn-sm" id="btnCloseSpec" style="background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.28);color:#fff;">بستن ✕</button>
+        </div>
+      </div>
+      <div class="modal-body" id="specBody"></div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <!-- Copyable Apps Script Template (stored safely as plain text) -->
+  <script type="text/plain" id="gas-code-template">function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('مدیریت تولید')
+    .addItem('🔄 به‌روزرسانی لیست پروژه‌ها (List)', 'refreshProjectList')
+    .addToUi();
+}
+
+function doGet(e) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const shouldSync = e && e.parameter && e.parameter.sync === '1';
+    if (shouldSync) {
+      refreshProjectList(true);
+    }
+
+    const listSheet = ss.getSheetByName('List') || ss.getSheetByName('داشبورد');
+    if (!listSheet) {
+      return jsonOut_({ ok: false, error: 'شیت List پیدا نشد.' });
+    }
+
+    const sheetGids = {};
+    ss.getSheets().forEach(function (s) {
+      sheetGids[s.getName().trim()] = s.getSheetId();
+    });
+
+    const values = listSheet.getDisplayValues();
+    const headers = values.length ? values[0] : [];
+    const projects = [];
+    for (var r = 1; r < values.length; r++) {
+      var row = values[r];
+      var code = String(row[0] || '').trim();
+      var title = String(row[1] || '').trim();
+      if (!code && !title) continue;
+      if (code === 'مجموع' || code === 'جمع کل') continue;
+
+      var obj = {};
+      for (var c = 0; c < headers.length; c++) {
+        var key = String(headers[c] || '').trim();
+        if (key) obj[key] = row[c];
+      }
+      if (sheetGids[code] !== undefined) {
+        obj.gid = sheetGids[code];
+        obj.sheetUrl = ss.getUrl() + '#gid=' + sheetGids[code];
+      }
+      projects.push(obj);
+    }
+
+    const operators = readOperatorsSet_(ss);
+
+    return jsonOut_({
+      ok: true,
+      synced: shouldSync,
+      updatedAt: new Date().toISOString(),
+      spreadsheetUrl: ss.getUrl(),
+      projects: projects,
+      operators: operators
+    });
+  } catch (err) {
+    return jsonOut_({ ok: false, error: String(err && err.message ? err.message : err) });
+  }
+}
+
+function jsonOut_(payload) {
+  return ContentService
+    .createTextOutput(JSON.stringify(payload))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function readOperatorsSet_(ss) {
+  var result = { designer: [], patternMaker: [], sampleMaker: [], cutter: [], sewer: [] };
+  var setSheet = ss.getSheetByName('set');
+  if (!setSheet) return result;
+
+  var rows = setSheet.getDisplayValues();
+  if (rows.length < 2) return result;
+  var headers = rows[0].map(function (h) { return String(h).replace(/\s+|\u200c/g, ''); });
+
+  var mapCol = function (idx, targetKey) {
+    if (idx < 0) return;
+    for (var r = 1; r < rows.length; r++) {
+      var name = String(rows[r][idx] || '').trim();
+      if (name && result[targetKey].indexOf(name) === -1) result[targetKey].push(name);
+    }
+  };
+
+  headers.forEach(function (h, i) {
+    if (h.indexOf('طراح') !== -1) mapCol(i, 'designer');
+    else if (h.indexOf('الگو') !== -1) mapCol(i, 'patternMaker');
+    else if (h.indexOf('نمونه') !== -1) mapCol(i, 'sampleMaker');
+    else if (h.indexOf('برش') !== -1) mapCol(i, 'cutter');
+    else if (h.indexOf('دوزند') !== -1 || h.indexOf('دوخت') !== -1) mapCol(i, 'sewer');
+  });
+  return result;
+}
+
+function refreshProjectList(silent) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var listSheet = ss.getSheetByName('List');
+  if (!listSheet) {
+    if (!silent) SpreadsheetApp.getUi().alert('شیت با نام "List" پیدا نشد!');
+    return;
+  }
+  var excluded = ['List', 'داشبورد مدیریتی', 'داشبورد', 'form', 'set'];
+  var manualMap = {};
+  var lastRow = listSheet.getLastRow();
+  if (lastRow > 1) {
+    listSheet.getRange(2, 1, lastRow - 1, 13).getDisplayValues().forEach(function (row) {
+      var c = String(row[0] || '').trim();
+      if (c) manualMap[c] = { stdSewEnd: row[10] || '', serregaliDate: row[12] || '' };
+    });
+    listSheet.getRange(2, 1, lastRow - 1, 15).clearContent();
+  }
+
+  var output = [];
+  ss.getSheets().forEach(function (sheet) {
+    var name = sheet.getName().trim();
+    if (excluded.indexOf(name) !== -1) return;
+    var grid = sheet.getDisplayValues();
+    if (!grid.length) return;
+
+    var pick = function (labels) {
+      for (var r = 0; r < grid.length; r++) {
+        for (var c = 1; c < grid[r].length; c++) {
+          var t = String(grid[r][c]).replace(/:/g, '').trim();
+          if (labels.indexOf(t) !== -1) {
+            var v = String(grid[r][c - 1]).trim();
+            if (v) return v;
+          }
+        }
+      }
+      return '';
+    };
+
+    var code = pick(['کد']) || name;
+    var title = pick(['عنوان']);
+    var qtyRaw = pick(['تعداد']).replace(/,/g, '');
+    var qty = qtyRaw && !isNaN(Number(qtyRaw)) ? Number(qtyRaw) : '';
+    var d = {
+      title: title,
+      patternStart: pick(['شروع الگو سازی', 'شروع الگوسازی']),
+      sampleStart: pick(['شروع نمونه دوزی', 'شروع نمونه‌دوزی']),
+      managerApproved: pick(['تاریخ تایید توسط مدیر', 'تاریخ تأیید مدیر', 'تاریخ تایید طرح']),
+      sentToCut: pick(['تاریخ ارسال به برش']),
+      cutEnd: pick(['پایان برش']),
+      sewStart: pick(['شروع دوخت']),
+      sewEnd: pick(['پایان دوخت']),
+      packStart: pick(['شروع بسته بندی', 'شروع بسته‌بندی', 'شزوع بسته بندی']),
+      packEnd: pick(['پایان بسته بندی', 'پایان بسته‌بندی']),
+      warehouse: pick(['ارسال به انبار'])
+    };
+
+    var stage = 'تعریف شده';
+    if (d.warehouse) stage = 'ارسال به انبار';
+    else if (d.packEnd) stage = 'پایان بسته‌بندی';
+    else if (d.packStart) stage = 'در حال بسته‌بندی';
+    else if (d.sewEnd) stage = 'پایان دوخت';
+    else if (d.sewStart) stage = 'در حال دوخت';
+    else if (d.cutEnd) stage = 'آماده دوخت';
+    else if (d.sentToCut) stage = 'ارسال به برش';
+    else if (d.managerApproved) stage = 'تایید مدیر';
+    else if (d.sampleStart) stage = 'نمونه دوزی';
+    else if (d.patternStart) stage = 'الگو سازی';
+
+    var manual = manualMap[code] || { stdSewEnd: '', serregaliDate: '' };
+    var stdSewEnd = pick(['استاندارد پایان دوخت', 'پایان استاندارد دوخت']) || manual.stdSewEnd;
+    var serregali = pick(['تاریخ ارسال سررگالی']) || manual.serregaliDate;
+
+    output.push({
+      sortKey: parseInt(code, 10) || 999999,
+      row: [
+        code, title, pick(['طراح']), pick(['الگو ساز', 'الگوساز']),
+        pick(['نمونه دوز', 'نمونه‌دوز']), pick(['برشکار']), d.cutEnd, qty,
+        pick(['دوزنده']), d.sewStart, stdSewEnd, d.sewEnd, serregali, stage,
+        '=HYPERLINK("#gid=' + sheet.getSheetId() + '", "🔍 مشاهده شیت")'
+      ]
+    });
+  });
+
+  output.sort(function (a, b) { return a.sortKey - b.sortKey; });
+  if (output.length) {
+    listSheet.getRange(2, 1, output.length, 15).setValues(output.map(function (x) { return x.row; }));
+  }
+  SpreadsheetApp.flush();
+}</script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // لینک وب‌اپ Google Apps Script (جای‌گذاری شده و آماده اجرا)
+      // ============================================================
+      const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzksNK7LC8iU6cuapVf10AMtG4siZXMVn2VA4zSg0qbA24IwC5knu4odyE8AO3UYYgJ/exec';
+
+      const STORAGE_KEYS = {
+        urlOverride: 'parla_prod_script_url_v3',
+        cache: 'parla_prod_cache_v3',
+        theme: 'parla_prod_theme_v3',
+        autoRefresh: 'parla_prod_autorefresh_v3'
+      };
+
+      const ROLES = [
+        { key: 'designer', label: 'طراح', plural: 'طراحان' },
+        { key: 'patternMaker', label: 'الگو ساز', plural: 'الگوسازان' },
+        { key: 'sampleMaker', label: 'نمونه دوز', plural: 'نمونه‌دوزان' },
+        { key: 'cutter', label: 'برشکار', plural: 'برشکاران' },
+        { key: 'sewer', label: 'دوزنده', plural: 'دوزندگان' }
+      ];
+
+      const BASE_OPERATORS = {
+        designer: ['سوگند', 'هانیه', 'سارا'],
+        patternMaker: ['رضا نوری'],
+        sampleMaker: ['مصدق', 'رامین', 'مقدم'],
+        cutter: ['کریم', 'مومنی'],
+        sewer: ['خط', 'خرمدشت']
+      };
+
+      const PROJECT_DETAILS_FALLBACK = {
+        '4002': {
+          sizes: '1,2',
+          colors: ['نوک مدادی', 'کرم', 'زیتونی', 'قهوه‌ای', 'سرمه‌ای'],
+          trims: [
+            { name: 'زیپ مخفی ۴۵ سانت', qty: '1', unit: 'عدد' },
+            { name: 'گان رنگ کالیته', qty: '100', unit: 'سانت' },
+            { name: 'ژرسه رنگ کالیته', qty: '0', unit: '-' },
+            { name: 'سگک طلایی ۵ سانتی', qty: '1', unit: 'عدد' }
+          ]
+        },
+        '4003': {
+          sizes: '1,2',
+          colors: ['هوایی', 'آبی', 'مشکی', 'صورتی', 'لیمویی', 'قهوه‌ای'],
+          trims: [
+            { name: 'ژرسه همرنگ کار', qty: '-', unit: '-' },
+            { name: 'زیپ مخفی ۳۳ سانت', qty: '1', unit: 'عدد' },
+            { name: 'فنر حصیری', qty: '-', unit: '-' },
+            { name: 'گان کابینه', qty: '90', unit: 'سانت' },
+            { name: 'کش ماسوره', qty: '-', unit: '-' }
+          ]
+        },
+        '4004': {
+          sizes: '1,2',
+          colors: ['هوایی', 'آبی', 'مشکی', 'صورتی', 'لیمویی', 'قهوه‌ای'],
+          trims: [
+            { name: 'دکمه', qty: '8', unit: 'عدد' },
+            { name: 'مارک آهنی پارلا', qty: '1', unit: 'عدد' }
+          ]
+        },
+        '4005': {
+          sizes: '1,2',
+          colors: [
+            { name: 'آبی', qty: 50 },
+            { name: 'مشکی', qty: 50 },
+            { name: 'کرم', qty: 50 },
+            { name: 'شکلاتی', qty: 50 },
+            { name: 'قهوه‌ای', qty: 50 },
+            { name: 'سرمه‌ای', qty: 50 }
+          ],
+          trims: [
+            { name: 'لایی پرشین یقه سجاف جیب', qty: '-', unit: '-' },
+            { name: 'استوپر پلاستیکی', qty: '2', unit: 'عدد' },
+            { name: 'زیپ چادری ته باز شو دنده ۳', qty: '1', unit: 'عدد' },
+            { name: 'کش قیطون کابینه', qty: '140', unit: 'سانت' },
+            { name: 'کش ۱ سانتی', qty: '20', unit: 'سانت' }
+          ]
+        }
+      };
+
+      const FALLBACK_PROJECTS = [
+        {
+          code: '4002', title: 'اورال اویشو سگک دار نازک', fabric: 'اویشو ایر',
+          designer: 'سوگند', patternMaker: 'رضا نوری', sampleMaker: 'مصدق', cutter: 'کریم',
+          cutEnd: '1405-09-04', qty: 280, sewer: 'خرمدشت', sewStart: '1405-09-07',
+          stdSewEnd: '', sewEnd: '', serregaliDate: '', stage: 'در حال دوخت',
+          packStart: '', packEnd: '', warehouseDate: '',
+          patternStart: '1405-08-17 10:45:00', patternEnd: '1405-08-18 15:35:00',
+          sampleStart: '1405-08-18', sampleEnd: '1405-08-19',
+          managerApproved: '1405-09-03', sentToCut: '1405-09-04',
+          trimOrderDate: '1405-09-05', trimReceiveDate: '1405-09-12',
+          elapsedDays: 32, timeStatus: 'زمان‌بندی تعریف نشده'
+        },
+        {
+          code: '4003', title: 'پیراهن کوتاه لنین ایرانی', fabric: 'لنین ایرانی',
+          designer: 'هانیه', patternMaker: 'رضا نوری', sampleMaker: 'مصدق', cutter: 'کریم',
+          cutEnd: '1405-09-07', qty: 320, sewer: 'خط', sewStart: '1405-09-09',
+          stdSewEnd: '', sewEnd: '1405-09-17', serregaliDate: '', stage: 'پایان دوخت',
+          packStart: '', packEnd: '', warehouseDate: '',
+          patternStart: '1405-08-24 10:45:00', patternEnd: '1405-08-26 15:35:00',
+          sampleStart: '1405-08-26', sampleEnd: '1405-08-27',
+          managerApproved: '1405-09-02', sentToCut: '1405-09-05',
+          trimOrderDate: '1405-09-07', trimReceiveDate: '1405-09-12',
+          elapsedDays: 23, timeStatus: 'زمان‌بندی تعریف نشده'
+        },
+        {
+          code: '4004', title: 'شومیز تک کوتاه پشت گره ای', fabric: 'چهار خونه',
+          designer: 'سوگند', patternMaker: 'رضا نوری', sampleMaker: 'مصدق', cutter: 'کریم',
+          cutEnd: '1405-09-07', qty: 300, sewer: 'خط', sewStart: '1405-09-09',
+          stdSewEnd: '', sewEnd: '1405-09-17', serregaliDate: '', stage: 'پایان دوخت',
+          packStart: '', packEnd: '', warehouseDate: '',
+          patternStart: '1405-08-24 10:45:00', patternEnd: '1405-08-26 15:35:00',
+          sampleStart: '1405-08-26', sampleEnd: '1405-08-27',
+          managerApproved: '1405-09-02', sentToCut: '1405-09-05',
+          trimOrderDate: '1405-09-08', trimReceiveDate: '1405-09-12',
+          elapsedDays: 23, timeStatus: 'زمان‌بندی تعریف نشده'
+        },
+        {
+          code: '4005', title: 'شومیز بامبری چهارخونه', fabric: 'چهار خونه',
+          designer: 'سوگند', patternMaker: 'رضا نوری', sampleMaker: 'مصدق', cutter: 'کریم',
+          cutEnd: '1405-09-09', qty: 300, sewer: 'خط', sewStart: '1405-09-10',
+          stdSewEnd: '', sewEnd: '', serregaliDate: '', stage: 'در حال دوخت',
+          packStart: '', packEnd: '', warehouseDate: '',
+          patternStart: '1405-08-20 10:55:00', patternEnd: '1405-08-20 17:00:00',
+          sampleStart: '1405-08-21 09:30:00', sampleEnd: '1405-08-21 15:30:00',
+          managerApproved: '1405-09-02 16:00:00', sentToCut: '1405-09-05 10:00:00',
+          trimOrderDate: '1405-09-09', trimReceiveDate: '1405-09-15',
+          elapsedDays: 29, timeStatus: 'زمان‌بندی تعریف نشده'
+        },
+        {
+          code: '4006', title: 'پیراهن کوتاه تک مودال', fabric: 'مودال',
+          designer: 'هانیه', patternMaker: 'رضا نوری', sampleMaker: 'مصدق', cutter: 'کریم',
+          cutEnd: '1405-09-17', qty: 200, sewer: '', sewStart: '',
+          stdSewEnd: '', sewEnd: '', serregaliDate: '', stage: 'آماده دوخت',
+          packStart: '', packEnd: '', warehouseDate: '',
+          patternStart: '', patternEnd: '', sampleStart: '', sampleEnd: '',
+          managerApproved: '1405-09-15', sentToCut: '1405-09-16',
+          trimOrderDate: '1405-09-17', trimReceiveDate: '1405-09-18',
+          elapsedDays: 4, timeStatus: 'زمان‌بندی تعریف نشده'
+        },
+        {
+          code: '4007', title: 'تی شرت و شلوار فلامنت و کرپ زارا', fabric: 'کرپ زارا/فلامنت',
+          designer: 'هانیه', patternMaker: 'رضا نوری', sampleMaker: 'مقدم', cutter: 'کریم',
+          cutEnd: '', qty: 302, sewer: '', sewStart: '',
+          stdSewEnd: '', sewEnd: '', serregaliDate: '', stage: 'ارسال به برش',
+          packStart: '', packEnd: '', warehouseDate: '',
+          patternStart: '', patternEnd: '', sampleStart: '', sampleEnd: '',
+          managerApproved: '1405-09-15 16:00:00', sentToCut: '1405-09-17 10:00:00',
+          trimOrderDate: '1405-09-19', trimReceiveDate: '',
+          elapsedDays: 4, timeStatus: 'زمان‌بندی تعریف نشده'
+        },
+        {
+          code: '4008', title: 'ست 3 تیکه کت و شلوار و کراپ', fabric: 'بزیاق-دانتل',
+          designer: 'سوگند', patternMaker: 'رضا نوری', sampleMaker: 'مقدم', cutter: 'کریم',
+          cutEnd: '', qty: 0, sewer: '', sewStart: '',
+          stdSewEnd: '', sewEnd: '', serregaliDate: '', stage: 'ارسال به برش',
+          packStart: '', packEnd: '', warehouseDate: '',
+          patternStart: '', patternEnd: '', sampleStart: '', sampleEnd: '',
+          managerApproved: '', sentToCut: '1405-09-17 17:00:00',
+          trimOrderDate: '', trimReceiveDate: '',
+          elapsedDays: 2, timeStatus: 'زمان‌بندی تعریف نشده'
+        }
+      ];
+
+      const STAGE_ORDER = [
+        'تعریف شده',
+        'الگو سازی',
+        'نمونه دوزی',
+        'تایید مدیر',
+        'ارسال به برش',
+        'آماده دوخت',
+        'در حال دوخت',
+        'پایان دوخت',
+        'در حال بسته‌بندی',
+        'پایان بسته‌بندی',
+        'ارسال به انبار'
+      ];
+
+      const DONE_STAGES = new Set(['پایان دوخت', 'پایان بسته‌بندی', 'ارسال به انبار']);
+
+      const STAGE_STYLE = {
+        'در حال دوخت': { cls: 'stage-sewing', color: '#4f46e5' },
+        'آماده دوخت': { cls: 'stage-ready', color: '#0891b2' },
+        'ارسال به برش': { cls: 'stage-cut', color: '#d97706' },
+        'تایید مدیر': { cls: 'stage-approved', color: '#7c3aed' },
+        'نمونه دوزی': { cls: 'stage-sample', color: '#db2777' },
+        'الگو سازی': { cls: 'stage-pattern', color: '#0284c7' },
+        'در حال بسته‌بندی': { cls: 'stage-packing', color: '#0d9488' },
+        'پایان دوخت': { cls: 'stage-done', color: '#059669' },
+        'پایان بسته‌بندی': { cls: 'stage-done', color: '#10b981' },
+        'ارسال به انبار': { cls: 'stage-done', color: '#047857' },
+        'تعریف شده': { cls: 'stage-defined', color: '#64748b' }
+      };
+
+      const COLOR_MAP = {
+        'نوک مدادی': '#374151',
+        'کرم': '#f3e5c8',
+        'زیتونی': '#556b2f',
+        'قهوه ای': '#6b4423',
+        'قهوه‌ای': '#6b4423',
+        'سرمه ای': '#1e2952',
+        'سرمه‌ای': '#1e2952',
+        'هوایی': '#7dd3fc',
+        'آبی': '#2563eb',
+        'مشکی': '#111827',
+        'سفید': '#f8fafc',
+        'صورتی': '#f472b6',
+        'لیمویی': '#fde047',
+        'شکلاتی': '#4a2c1d',
+        'قرمز': '#dc2626',
+        'زرشکی': '#881337',
+        'سبز': '#16a34a',
+        'طوسی': '#94a3b8',
+        'نسکافه ای': '#a47551',
+        'نسکافه‌ای': '#a47551',
+        'بژ': '#d6c6a5',
+        'بنفش': '#7c3aed',
+        'نارنجی': '#ea580c'
+      };
+
+      const FIELD_ALIASES = {
+        code: ['کد', 'کدپروژه', 'کدمدل', 'code', 'id', 'projectcode'],
+        title: ['عنوان', 'عنوانمدل', 'ناممدل', 'نامپروژه', 'title', 'name', 'model'],
+        designer: ['طراح', 'designer'],
+        patternMaker: ['الگوساز', 'patternmaker', 'pattern'],
+        sampleMaker: ['نمونهدوز', 'samplemaker', 'sample'],
+        cutter: ['برشکار', 'cutter'],
+        cutEnd: ['پایانبرش', 'تاریخپایانبرش', 'cutend', 'cuttingend'],
+        qty: ['تعداد', 'تیراژ', 'تعدادکل', 'qty', 'quantity', 'count', 'totalqty'],
+        sewer: ['دوزنده', 'واحددوخت', 'خطدوخت', 'sewer', 'sewingunit', 'workshop'],
+        sewStart: ['شروعدوخت', 'تاریخشرودوخت', 'تاریخشروعدوخت', 'sewstart', 'sewingstart'],
+        stdSewEnd: ['استانداردپایاندوخت', 'پایاناستاندارددوخت', 'استاندارددوخت', 'موعددوخت', 'stdsewend', 'standardsewend', 'duedate', 'deadline'],
+        sewEnd: ['پایاندوخت', 'تاریخپایاندوخت', 'sewend', 'sewingend'],
+        serregaliDate: ['تاریخارسالسررگالی', 'ارسالسررگالی', 'ارسالبهسررگالی', 'سررگالی', 'serregalidate', 'serregali', 'senttoserregali'],
+        stage: ['مرحلهفعلی', 'مرحله', 'وضعیت', 'وضعیتفعلی', 'مرحلهفرایند', 'stage', 'currentstage', 'status'],
+        fabric: ['جنسپارچه', 'پارچه', 'fabric', 'material'],
+        sizes: ['سایزبندی', 'سایز', 'sizes', 'size'],
+        packStart: ['شروعبستهبندی', 'شزوعبستهبندی', 'تاریخشروعبستهبندی', 'packstart', 'packingstart'],
+        packEnd: ['پایانبستهبندی', 'تاریخپایانبستهبندی', 'packend', 'packingend'],
+        warehouseDate: ['ارسالبهانبار', 'تاریخارسالبهانبار', 'warehousedate', 'senttowarehouse'],
+        patternStart: ['شروعالگوسازی', 'تاریخشروعالگوسازی', 'patternstart'],
+        patternEnd: ['پایانالگوسازی', 'تاریخپایانالگوسازی', 'تاریخالگوسازی', 'patternend'],
+        sampleStart: ['شروعنمونهدوزی', 'تاریخشروعنمونهدوزی', 'samplestart'],
+        sampleEnd: ['پایاننمونهدوزی', 'تاریخپایاننمونهدوزی', 'تاریخنمونهدوزی', 'sampleend'],
+        managerApproved: ['تاریختاییدمدیر', 'تاریختاییدتوسطمدیر', 'تاریختاییدطرح', 'تاییدمدیر', 'managerapproved', 'approveddate'],
+        sentToCut: ['تاریخارسالبهبرش', 'ارسالبهبرش', 'تاریخارسالپلت', 'senttocut', 'cutsent'],
+        trimOrderDate: ['تاریخسفارشخرجکار', 'سفارشخرجکار', 'trimorderdate', 'trimorder'],
+        trimReceiveDate: ['تاریخدریافتخرجکار', 'دریافتخرجکار', 'trimreceivedate', 'trimreceive'],
+        elapsedDays: ['روزهایسپریشده', 'مدتسپریشده', 'روزسپریشده', 'elapseddays', 'dayselapsed', 'days'],
+        timeStatus: ['وضعیتزمانی', 'timestatus', 'schedulestatus', 'delaystatus'],
+        gid: ['gid', 'sheetid'],
+        sheetUrl: ['sheeturl', 'url', 'link', 'لینک', 'لینکشیت', 'مشاهدهشیت'],
+        colors: ['رنگبندی', 'رنگها', 'colors'],
+        trims: ['خرجکار', 'خرجکارها', 'trims', 'accessories']
+      };
+
+      const REPORT_COLUMNS = {
+        projects: [
+          { key: 'code', label: 'کد', def: true },
+          { key: 'title', label: 'عنوان مدل', def: true },
+          { key: 'fabric', label: 'جنس پارچه', def: true },
+          { key: 'designer', label: 'طراح', def: true },
+          { key: 'patternMaker', label: 'الگو ساز', def: true },
+          { key: 'sampleMaker', label: 'نمونه دوز', def: true },
+          { key: 'cutter', label: 'برشکار', def: true },
+          { key: 'cutEnd', label: 'پایان برش', def: false },
+          { key: 'qty', label: 'تعداد', def: true, numeric: true },
+          { key: 'sewer', label: 'دوزنده', def: true },
+          { key: 'sewStart', label: 'شروع دوخت', def: true },
+          { key: 'stdSewEnd', label: 'استاندارد پایان دوخت', def: false },
+          { key: 'sewEnd', label: 'پایان دوخت', def: true },
+          { key: 'serregaliDate', label: 'ارسال سررگالی', def: false },
+          { key: 'elapsedDays', label: 'روز سپری‌شده', def: false, avgNumeric: true },
+          { key: 'stage', label: 'مرحله فعلی', def: true }
+        ],
+        operators: [
+          { key: 'roleLabel', label: 'نقش سازمانی', def: true },
+          { key: 'name', label: 'نام اپراتور / واحد', def: true },
+          { key: 'total', label: 'تعداد کل پروژه', def: true, numeric: true },
+          { key: 'active', label: 'در حال اجرا', def: true, numeric: true },
+          { key: 'done', label: 'تکمیل‌شده', def: true, numeric: true },
+          { key: 'qty', label: 'مجموع تیراژ', def: true, numeric: true },
+          { key: 'sharePct', label: 'سهم از نقش', def: true },
+          { key: 'codesText', label: 'کدهای انجام‌شده', def: true }
+        ],
+        stages: [
+          { key: 'stage', label: 'مرحله فرآیند', def: true },
+          { key: 'count', label: 'تعداد پروژه', def: true, numeric: true },
+          { key: 'pctText', label: 'سهم از کل', def: true },
+          { key: 'qty', label: 'مجموع تیراژ', def: true, numeric: true },
+          { key: 'codesText', label: 'کدهای مستقر در مرحله', def: true }
+        ],
+        timeline: [
+          { key: 'code', label: 'کد', def: true },
+          { key: 'title', label: 'عنوان مدل', def: true },
+          { key: 'patternStart', label: 'شروع الگوسازی', def: false },
+          { key: 'patternEnd', label: 'پایان الگوسازی', def: true },
+          { key: 'sampleEnd', label: 'پایان نمونه‌دوزی', def: true },
+          { key: 'managerApproved', label: 'تأیید مدیر', def: true },
+          { key: 'sentToCut', label: 'ارسال به برش', def: true },
+          { key: 'trimOrderDate', label: 'سفارش خرجکار', def: true },
+          { key: 'trimReceiveDate', label: 'دریافت خرجکار', def: true },
+          { key: 'cutEnd', label: 'پایان برش', def: true },
+          { key: 'sewStart', label: 'شروع دوخت', def: true },
+          { key: 'sewEnd', label: 'پایان دوخت', def: true },
+          { key: 'elapsedDays', label: 'روز سپری‌شده', def: true, avgNumeric: true },
+          { key: 'timeStatus', label: 'وضعیت زمانی', def: false },
+          { key: 'stage', label: 'مرحله فعلی', def: true }
+        ]
+      };
+
+      const REPORT_DEFAULT_TITLES = {
+        projects: 'گزارش جامع پروژه‌های تولید پوشاک',
+        operators: 'گزارش عملکرد و حجم کار اپراتورها',
+        stages: 'گزارش خلاصه وضعیت مراحل تولید',
+        timeline: 'گزارش پیگیری زمان‌بندی و خرجکار'
+      };
+
+      const VIEW_META = {
+        overview: { title: 'نمای کلی داشبورد' },
+        projects: { title: 'لیست پروژه‌ها' },
+        operators: { title: 'عملکرد اپراتورها' },
+        reports: { title: 'گزارش‌ساز و خروجی' },
+        settings: { title: 'اتصال گوگل‌شیت و تنظیمات' }
+      };
+
+      // Application State
+      const state = {
+        projects: [],
+        operators: cloneObj(BASE_OPERATORS),
+        spreadsheetUrl: '',
+        sourceMode: 'fallback', // 'live' | 'cache' | 'fallback' | 'manual'
+        lastUpdated: null,
+        hasFormulaError: false,
+        currentView: 'overview',
+        chartOpRole: 'all',
+        chartOpMetric: 'count',
+        sortKey: 'code',
+        sortDir: 'asc',
+        opRoleFilter: 'all',
+        reportType: 'projects',
+        reportCols: {},
+        charts: { stages: null, operators: null, qty: null },
+        autoRefreshTimer: null,
+        isFetching: false,
+        lastRenderedReport: { headers: [], rows: [], foot: [] }
+      };
+
+      // Helpers
+      function cloneObj(o) { return JSON.parse(JSON.stringify(o)); }
+
+      function $(id) { return document.getElementById(id); }
+
+      function toEnDigits(str) {
+        return String(str == null ? '' : str)
+          .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 1776))
+          .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 1632));
+      }
+
+      function normalizeKey(str) {
+        return toEnDigits(str)
+          .replace(/ي/g, 'ی')
+          .replace(/ك/g, 'ک')
+          .replace(/ة/g, 'ه')
+          .replace(/[أإآ]/g, 'ا')
+          .replace(/ئ/g, 'ی')
+          .replace(/[\u200c\u200f\s_:\-()/\\.%]+/g, '')
+          .toLowerCase();
+      }
+
+      function cleanPersian(str) {
+        return String(str == null ? '' : str)
+          .replace(/ي/g, 'ی')
+          .replace(/ك/g, 'ک')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function isSheetError(val) {
+        const s = String(val == null ? '' : val).trim().toUpperCase();
+        return s === '#REF!' || s === '#ERROR!' || s === '#N/A' || s === '#NAME?' || s === '#VALUE!' || s === '#DIV/0!' || s === '#NUM!';
+      }
+
+      function cleanCell(val, flagRef) {
+        if (val == null) return '';
+        const s = cleanPersian(val);
+        if (isSheetError(s)) {
+          if (flagRef) flagRef.found = true;
+          return '';
+        }
+        return s;
+      }
+
+      function parseNum(val, flagRef) {
+        if (typeof val === 'number' && Number.isFinite(val)) return val;
+        const s = toEnDigits(cleanCell(val, flagRef)).replace(/[,،\s]/g, '');
+        if (!s) return 0;
+        const n = Number(s);
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function parseNullableNum(val, flagRef) {
+        if (typeof val === 'number' && Number.isFinite(val)) return val;
+        const s = toEnDigits(cleanCell(val, flagRef)).replace(/[,،\s]/g, '');
+        if (!s) return null;
+        const n = Number(s);
+        return Number.isFinite(n) ? n : null;
+      }
+
+      function fmtNum(n) {
+        const num = Number(n) || 0;
+        return num.toLocaleString('fa-IR');
+      }
+
+      function fmtDateShort(val) {
+        const s = toEnDigits(String(val || '').trim());
+        if (!s) return '—';
+        const jalali = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+        if (jalali) {
+          const y = jalali[1];
+          const m = jalali[2].padStart(2, '0');
+          const d = jalali[3].padStart(2, '0');
+          return y + '/' + m + '/' + d;
+        }
+        return s;
+      }
+
+      function fmtDateFull(val) {
+        const s = toEnDigits(String(val || '').trim());
+        if (!s) return 'ثبت نشده';
+        const m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[ T](\d{1,2}:\d{2}))?/);
+        if (m) {
+          const d = m[1] + '/' + m[2].padStart(2, '0') + '/' + m[3].padStart(2, '0');
+          return m[4] ? d + ' • ' + m[4] : d;
+        }
+        return s;
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function isSafeUrl(url) {
+        const s = String(url || '').trim();
+        return /^https?:\/\//i.test(s);
+      }
+
+      function normalizeStage(raw, p) {
+        const cleaned = cleanPersian(raw).replace(/أ|إ/g, 'ا');
+        if (cleaned) {
+          const nk = normalizeKey(cleaned);
+          for (const st of STAGE_ORDER) {
+            if (normalizeKey(st) === nk) return st;
+          }
+          if (nk.includes('انبار')) return 'ارسال به انبار';
+          if (nk.includes('پایانبسته')) return 'پایان بسته‌بندی';
+          if (nk.includes('بسته')) return 'در حال بسته‌بندی';
+          if (nk.includes('پایاندوخت')) return 'پایان دوخت';
+          if (nk.includes('حالدوخت')) return 'در حال دوخت';
+          if (nk.includes('امادهدوخت')) return 'آماده دوخت';
+          if (nk.includes('برش')) return 'ارسال به برش';
+          if (nk.includes('تایید')) return 'تایید مدیر';
+          if (nk.includes('نمونه')) return 'نمونه دوزی';
+          if (nk.includes('الگو')) return 'الگو سازی';
+          return cleaned;
+        }
+        if (p.warehouseDate) return 'ارسال به انبار';
+        if (p.packEnd) return 'پایان بسته‌بندی';
+        if (p.packStart) return 'در حال بسته‌بندی';
+        if (p.sewEnd) return 'پایان دوخت';
+        if (p.sewStart) return 'در حال دوخت';
+        if (p.cutEnd) return 'آماده دوخت';
+        if (p.sentToCut) return 'ارسال به برش';
+        if (p.managerApproved) return 'تایید مدیر';
+        if (p.sampleStart || p.sampleEnd) return 'نمونه دوزی';
+        if (p.patternStart || p.patternEnd) return 'الگو سازی';
+        return 'تعریف شده';
+      }
+
+      function stageInfo(stage) {
+        return STAGE_STYLE[stage] || { cls: 'stage-defined', color: '#64748b' };
+      }
+
+      function isDoneStage(stage) {
+        return DONE_STAGES.has(stage);
+      }
+
+      function parseColorsField(raw) {
+        if (Array.isArray(raw)) return raw.filter(Boolean);
+        const s = cleanPersian(raw);
+        if (!s || isSheetError(s)) return [];
+        return s.split(/[-–،,|]+/).map(x => x.trim()).filter(x => x && x !== 'x');
+      }
+
+      function buildProject(rawObj, spreadsheetUrl, errFlag) {
+        const keyMap = {};
+        Object.keys(rawObj || {}).forEach(k => {
+          const nk = normalizeKey(k);
+          if (nk && keyMap[nk] === undefined) keyMap[nk] = rawObj[k];
+        });
+
+        const getRaw = (field) => {
+          const aliases = FIELD_ALIASES[field] || [field];
+          for (const a of aliases) {
+            const v = keyMap[normalizeKey(a)];
+            if (v !== undefined && v !== null && String(v).trim() !== '') return v;
+          }
+          return '';
+        };
+
+        const code = toEnDigits(cleanCell(getRaw('code'), errFlag));
+        const title = cleanCell(getRaw('title'), errFlag);
+        if (!code && !title) return null;
+        const codeNorm = normalizeKey(code);
+        if (codeNorm === 'مجموع' || codeNorm === 'جمعکل' || codeNorm === 'total' || codeNorm === 'کد') return null;
+
+        const detailsFb = PROJECT_DETAILS_FALLBACK[code] || {};
+        const rawGid = toEnDigits(cleanCell(getRaw('gid'), errFlag));
+        const rawUrl = String(getRaw('sheetUrl') || '').trim();
+        let sheetUrl = '';
+        if (isSafeUrl(rawUrl)) {
+          sheetUrl = rawUrl;
+        } else if (rawGid && /^\d+$/.test(rawGid) && isSafeUrl(spreadsheetUrl)) {
+          sheetUrl = spreadsheetUrl.replace(/#.*$/, '') + '#gid=' + rawGid;
+        } else if (rawUrl.startsWith('#gid=') && isSafeUrl(spreadsheetUrl)) {
+          sheetUrl = spreadsheetUrl.replace(/#.*$/, '') + rawUrl;
+        }
+
+        const p = {
+          code: code || '—',
+          title: title || 'بدون عنوان',
+          fabric: cleanCell(getRaw('fabric'), errFlag),
+          sizes: cleanCell(getRaw('sizes'), errFlag) || detailsFb.sizes || '',
+          designer: cleanCell(getRaw('designer'), errFlag),
+          patternMaker: cleanCell(getRaw('patternMaker'), errFlag),
+          sampleMaker: cleanCell(getRaw('sampleMaker'), errFlag),
+          cutter: cleanCell(getRaw('cutter'), errFlag),
+          cutEnd: cleanCell(getRaw('cutEnd'), errFlag),
+          qty: parseNum(getRaw('qty'), errFlag),
+          sewer: cleanCell(getRaw('sewer'), errFlag),
+          sewStart: cleanCell(getRaw('sewStart'), errFlag),
+          stdSewEnd: cleanCell(getRaw('stdSewEnd'), errFlag),
+          sewEnd: cleanCell(getRaw('sewEnd'), errFlag),
+          serregaliDate: cleanCell(getRaw('serregaliDate'), errFlag),
+          packStart: cleanCell(getRaw('packStart'), errFlag),
+          packEnd: cleanCell(getRaw('packEnd'), errFlag),
+          warehouseDate: cleanCell(getRaw('warehouseDate'), errFlag),
+          patternStart: cleanCell(getRaw('patternStart'), errFlag),
+          patternEnd: cleanCell(getRaw('patternEnd'), errFlag),
+          sampleStart: cleanCell(getRaw('sampleStart'), errFlag),
+          sampleEnd: cleanCell(getRaw('sampleEnd'), errFlag),
+          managerApproved: cleanCell(getRaw('managerApproved'), errFlag),
+          sentToCut: cleanCell(getRaw('sentToCut'), errFlag),
+          trimOrderDate: cleanCell(getRaw('trimOrderDate'), errFlag),
+          trimReceiveDate: cleanCell(getRaw('trimReceiveDate'), errFlag),
+          elapsedDays: parseNullableNum(getRaw('elapsedDays'), errFlag),
+          timeStatus: cleanCell(getRaw('timeStatus'), errFlag),
+          gid: rawGid,
+          sheetUrl: sheetUrl,
+          colors: parseColorsField(getRaw('colors')),
+          trims: Array.isArray(getRaw('trims')) ? getRaw('trims') : []
+        };
+
+        if (!p.colors.length && detailsFb.colors) p.colors = cloneObj(detailsFb.colors);
+        if (!p.trims.length && detailsFb.trims) p.trims = cloneObj(detailsFb.trims);
+        p.stage = normalizeStage(cleanCell(getRaw('stage'), errFlag), p);
+        return p;
+      }
+
+      function matrixToObjects(headers, rows) {
+        const cleanHeaders = headers.map(h => String(h == null ? '' : h).trim());
+        return rows.map(row => {
+          const obj = {};
+          cleanHeaders.forEach((h, i) => { if (h) obj[h] = row[i]; });
+          return obj;
+        });
+      }
+
+      function mergeOperators(remoteOps, projects) {
+        const merged = { designer: [], patternMaker: [], sampleMaker: [], cutter: [], sewer: [] };
+        const add = (role, name) => {
+          const c = cleanPersian(name);
+          if (!c || isSheetError(c) || c === '-' || c === '—') return;
+          if (!merged[role].includes(c)) merged[role].push(c);
+        };
+
+        ROLES.forEach(r => (BASE_OPERATORS[r.key] || []).forEach(n => add(r.key, n)));
+
+        const mapRoleName = (k) => {
+          const nk = normalizeKey(k);
+          if (nk.includes('designer') || nk.includes('طراح')) return 'designer';
+          if (nk.includes('pattern') || nk.includes('الگو')) return 'patternMaker';
+          if (nk.includes('sample') || nk.includes('نمونه')) return 'sampleMaker';
+          if (nk.includes('cutter') || nk.includes('cut') || nk.includes('برش')) return 'cutter';
+          if (nk.includes('sewer') || nk.includes('sew') || nk.includes('دوزند') || nk.includes('دوخت')) return 'sewer';
+          return null;
+        };
+
+        if (Array.isArray(remoteOps)) {
+          remoteOps.forEach(item => {
+            if (item && typeof item === 'object') {
+              const r = mapRoleName(item.role || item.roleKey || item.type || item['نقش'] || '');
+              const n = item.name || item.operator || item['نام'] || '';
+              if (r) add(r, n);
+            }
+          });
+        } else if (remoteOps && typeof remoteOps === 'object') {
+          Object.keys(remoteOps).forEach(k => {
+            const r = mapRoleName(k);
+            if (!r) return;
+            const list = remoteOps[k];
+            if (Array.isArray(list)) list.forEach(n => add(r, typeof n === 'object' ? (n.name || '') : n));
+          });
+        }
+
+        projects.forEach(p => {
+          ROLES.forEach(r => add(r.key, p[r.key]));
+        });
+
+        return merged;
+      }
+
+      function parseRemotePayload(raw) {
+        if (!raw || typeof raw !== 'object') {
+          throw new Error('ساختار پاسخ سرور معتبر نیست (JSON انتظار می‌رفت).');
+        }
+        if (raw.ok === false || raw.success === false || raw.status === 'error') {
+          throw new Error(raw.error || raw.message || 'اسکریپت گوگل خطا برگرداند.');
+        }
+
+        const spreadsheetUrl = raw.spreadsheetUrl || raw.sheetBaseUrl || '';
+        let rawList = null;
+
+        if (Array.isArray(raw)) {
+          rawList = raw.length && Array.isArray(raw[0]) ? matrixToObjects(raw[0], raw.slice(1)) : raw;
+        } else if (Array.isArray(raw.headers) && Array.isArray(raw.rows)) {
+          rawList = matrixToObjects(raw.headers, raw.rows);
+        } else if (Array.isArray(raw.values) && raw.values.length) {
+          rawList = Array.isArray(raw.values[0]) ? matrixToObjects(raw.values[0], raw.values.slice(1)) : raw.values;
+        } else {
+          const candidates = [raw.projects, raw.data, raw.list, raw.rows, raw.items, raw.records, raw.List, raw.sheets && raw.sheets.List];
+          for (const c of candidates) {
+            if (Array.isArray(c)) {
+              rawList = c.length && Array.isArray(c[0]) ? matrixToObjects(c[0], c.slice(1)) : c;
+              break;
+            }
+          }
+        }
+
+        if (!rawList) {
+          throw new Error('آرایه پروژه‌ها در پاسخ وب‌اپ پیدا نشد. در تب «اتصال گوگل‌شیت» دکمه تست را بزنید و پاسخ خام را بررسی کنید.');
+        }
+
+        const errFlag = { found: false };
+        const projects = rawList
+          .map(item => buildProject(item, spreadsheetUrl, errFlag))
+          .filter(Boolean);
+
+        projects.sort((a, b) => (parseInt(a.code, 10) || 999999) - (parseInt(b.code, 10) || 999999));
+
+        const remoteOps = raw.operators || raw.set || raw.staff || (raw.sheets && raw.sheets.set) || null;
+        return {
+          projects,
+          operators: mergeOperators(remoteOps, projects),
+          spreadsheetUrl,
+          hasFormulaError: errFlag.found,
+          updatedAt: raw.updatedAt || new Date().toISOString()
+        };
+      }
+
+      // Active Script URL management
+      function getActiveScriptUrl() {
+        const saved = (localStorage.getItem(STORAGE_KEYS.urlOverride) || '').trim();
+        return saved || GOOGLE_SCRIPT_URL;
+      }
+
+      function buildFetchUrl(baseUrl, withSync) {
+        const sep = baseUrl.includes('?') ? '&' : '?';
+        return baseUrl + sep + (withSync ? 'sync=1&' : '') + 't=' + Date.now();
+      }
+
+      // Banner & Toast
+      function showBanner(type, title, desc) {
+        const el = $('alertBanner');
+        el.className = 'banner show ' + type;
+        $('alertIcon').textContent = type === 'err' ? '⛔' : '⚠️';
+        $('alertTitle').textContent = title;
+        $('alertDesc').textContent = desc;
+      }
+
+      function hideBanner() {
+        $('alertBanner').className = 'banner';
+      }
+
+      function toast(message, type) {
+        const node = document.createElement('div');
+        node.className = 'toast ' + (type || '');
+        node.textContent = message;
+        $('toastStack').appendChild(node);
+        setTimeout(() => {
+          node.style.opacity = '0';
+          node.style.transition = 'opacity 220ms ease';
+          setTimeout(() => node.remove(), 230);
+        }, 3600);
+      }
+
+      function formatTimeFa(iso) {
+        try {
+          const d = iso ? new Date(iso) : new Date();
+          return d.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function updateStatusUI(mode, label, sub) {
+        const pill = $('statusPill');
+        pill.className = 'status-pill ' + mode;
+        $('statusText').textContent = label;
+        if (sub) $('pageSub').textContent = sub;
+      }
+
+      // Live Fetch
+      async function fetchLiveData(withSync, showRawInSettings) {
+        const url = getActiveScriptUrl();
+        if (!url) {
+          showBanner('err', 'لینک اتصال تنظیم نشده است', 'وارد بخش «اتصال گوگل‌شیت» شوید و نشانی Web App URL را وارد کنید.');
+          return;
+        }
+        if (state.isFetching) return;
+        state.isFetching = true;
+
+        $('btnRefresh').disabled = true;
+        $('btnSyncAll').disabled = true;
+        $(withSync ? 'iconSyncAll' : 'iconRefresh').classList.add('spinning');
+        updateStatusUI('loading', withSync ? 'در حال آپدیت List...' : 'در حال دریافت...');
+
+        const controller = new AbortController();
+        const timeoutMs = withSync ? 45000 : 25000;
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+        try {
+          const res = await fetch(buildFetchUrl(url, withSync), {
+            method: 'GET',
+            redirect: 'follow',
+            cache: 'no-store',
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+
+          const text = await res.text();
+          if (showRawInSettings) {
+            $('rawResponseWrap').style.display = 'block';
+            $('rawResponseBox').textContent = text.slice(0, 6000) + (text.length > 6000 ? '\n... (ادامه خلاصه شد)' : '');
+          }
+
+          if (!res.ok) {
+            throw new Error('پاسخ سرور ناموفق بود (کد HTTP ' + res.status + ').');
+          }
+
+          if (text.trim().startsWith('<')) {
+            throw new Error('سرور به‌جای داده JSON یک صفحه HTML برگرداند. معمولاً یعنی دسترسی وب‌اپ روی «Anyone» تنظیم نشده یا تابع doGet در نسخه منتشرشده وجود ندارد.');
+          }
+
+          let json;
+          try {
+            json = JSON.parse(text);
+          } catch (e) {
+            throw new Error('متن دریافتی از وب‌اپ فرمت JSON استاندارد ندارد.');
+          }
+
+          const parsed = parseRemotePayload(json);
+          state.projects = parsed.projects;
+          state.operators = parsed.operators;
+          state.spreadsheetUrl = parsed.spreadsheetUrl;
+          state.hasFormulaError = parsed.hasFormulaError;
+          state.sourceMode = 'live';
+          state.lastUpdated = new Date().toISOString();
+
+          localStorage.setItem(STORAGE_KEYS.cache, JSON.stringify({
+            url: url,
+            projects: state.projects,
+            operators: state.operators,
+            spreadsheetUrl: state.spreadsheetUrl,
+            hasFormulaError: state.hasFormulaError,
+            savedAt: state.lastUpdated
+          }));
+
+          const t = formatTimeFa(state.lastUpdated);
+          updateStatusUI('live', 'زنده • ' + t, 'منبع داده: اتصال مستقیم به Google Sheets (آخرین دریافت: ' + t + ')');
+
+          if (state.hasFormulaError) {
+            showBanner('warn', 'برخی سلول‌های شیت دارای خطای فرمول (#REF!) بودند', 'این مقادیر برای جلوگیری از به‌هم‌ریختگی نمودارها خالی در نظر گرفته شدند. از دکمه «آپدیت List» یا منوی مدیریت تولید در گوگل‌شیت استفاده کنید.');
+          } else {
+            hideBanner();
+          }
+
+          populateFilterSelects();
+          renderAll();
+          toast(withSync ? 'شیت List بازسازی و ' + fmtNum(state.projects.length) + ' پروژه بارگذاری شد.' : fmtNum(state.projects.length) + ' پروژه زنده از گوگل‌شیت دریافت شد.', 'success');
+        } catch (err) {
+          clearTimeout(timer);
+          const msg = err && err.name === 'AbortError'
+            ? 'زمان انتظار برای پاسخ گوگل‌شیت تمام شد (Timeout). اتصال اینترنت را بررسی و مجدد تلاش کنید.'
+            : (err && err.message ? err.message : 'خطا در برقراری ارتباط با سرور گوگل.');
+
+          if (state.sourceMode === 'cache' && state.lastUpdated) {
+            const t = formatTimeFa(state.lastUpdated);
+            updateStatusUI('cache', 'کش محلی • ' + t, 'نمایش آخرین نسخه ذخیره‌شده مرورگر (' + t + ') — اتصال زنده ناموفق بود');
+          } else {
+            updateStatusUI('error', 'خطای اتصال', 'نمایش آخرین تصویر آفلاین داده‌ها — اتصال زنده برقرار نشد');
+          }
+
+          showBanner(
+            'err',
+            'دریافت زنده از گوگل‌شیت انجام نشد',
+            msg + (msg.includes('Failed to fetch') ? ' (ممکن است اینترنت قطع باشد، پیش‌نمایش داخلی درخواست بیرونی را مسدود کرده باشد یا دسترسی Deployment روی Anyone نباشد.)' : '')
+          );
+          if (showRawInSettings) {
+            $('rawResponseWrap').style.display = 'block';
+            $('rawResponseBox').textContent = 'ERROR: ' + msg;
+          }
+          toast('خطا در همگام‌سازی با گوگل‌شیت', 'error');
+        } finally {
+          state.isFetching = false;
+          $('btnRefresh').disabled = false;
+          $('btnSyncAll').disabled = false;
+          $('iconRefresh').classList.remove('spinning');
+          $('iconSyncAll').classList.remove('spinning');
+        }
+      }
+
+      // Aggregation
+      function computeStageSummary(projects) {
+        const map = new Map();
+        STAGE_ORDER.forEach(s => map.set(s, { stage: s, count: 0, qty: 0, projects: [] }));
+        projects.forEach(p => {
+          if (!map.has(p.stage)) map.set(p.stage, { stage: p.stage, count: 0, qty: 0, projects: [] });
+          const item = map.get(p.stage);
+          item.count += 1;
+          item.qty += p.qty;
+          item.projects.push(p);
+        });
+        const total = projects.length || 1;
+        return Array.from(map.values())
+          .filter(x => x.count > 0)
+          .sort((a, b) => {
+            const ia = STAGE_ORDER.indexOf(a.stage);
+            const ib = STAGE_ORDER.indexOf(b.stage);
+            return (ib === -1 ? -1 : ib) - (ia === -1 ? -1 : ia);
+          })
+          .map(x => ({
+            ...x,
+            pct: (x.count / total) * 100,
+            pctText: ((x.count / total) * 100).toFixed(1).replace('.', '/') + '٪',
+            codesText: x.projects.map(p => p.code).join(' ، ') || '—'
+          }));
+      }
+
+      function computeOperatorStats(roleFilter, includeZero, searchTerm) {
+        const q = normalizeKey(searchTerm || '');
+        const rows = [];
+        const targetRoles = roleFilter === 'all' ? ROLES : ROLES.filter(r => r.key === roleFilter);
+
+        targetRoles.forEach(r => {
+          const names = state.operators[r.key] || [];
+          const roleTotalAssigned = state.projects.filter(p => cleanPersian(p[r.key]) !== '').length;
+
+          names.forEach(name => {
+            if (q && !normalizeKey(name).includes(q) && !normalizeKey(r.label).includes(q)) return;
+            const matched = state.projects.filter(p => cleanPersian(p[r.key]) === name);
+            if (!includeZero && matched.length === 0) return;
+
+            const done = matched.filter(p => isDoneStage(p.stage)).length;
+            const active = matched.length - done;
+            const qty = matched.reduce((sum, p) => sum + p.qty, 0);
+            const share = roleTotalAssigned > 0 ? (matched.length / roleTotalAssigned) * 100 : 0;
+
+            rows.push({
+              roleKey: r.key,
+              roleLabel: r.label,
+              name,
+              total: matched.length,
+              active,
+              done,
+              qty,
+              share,
+              sharePct: share.toFixed(0) + '٪',
+              projects: matched,
+              codesText: matched.map(p => p.code).join(' ، ') || '—'
+            });
+          });
+        });
+
+        rows.sort((a, b) => {
+          if (roleFilter === 'all') {
+            const ra = ROLES.findIndex(x => x.key === a.roleKey);
+            const rb = ROLES.findIndex(x => x.key === b.roleKey);
+            if (ra !== rb) return ra - rb;
+          }
+          return b.total - a.total || b.qty - a.qty || a.name.localeCompare(b.name, 'fa');
+        });
+        return rows;
+      }
+
+      // Render Helpers
+      function renderBadge(stage) {
+        const info = stageInfo(stage);
+        return '<span class="badge ' + info.cls + '"><span class="badge-dot"></span>' + escapeHtml(stage) + '</span>';
+      }
+
+      function renderCodeChips(projects) {
+        if (!projects.length) return '<span style="color:var(--text-muted);">—</span>';
+        return '<div class="chips-wrap">' + projects.map(p =>
+          '<button type="button" class="code-chip" data-open-spec="' + escapeHtml(p.code) + '" title="' + escapeHtml(p.title) + '">' + escapeHtml(p.code) + '</button>'
+        ).join('') + '</div>';
+      }
+
+      function renderSidebarCounts() {
+        const activeCount = state.projects.filter(p => !isDoneStage(p.stage)).length;
+        const totalQty = state.projects.reduce((s, p) => s + p.qty, 0);
+        const totalOps = ROLES.reduce((s, r) => s + (state.operators[r.key] || []).length, 0);
+        $('navProjectsCount').textContent = fmtNum(state.projects.length);
+        $('navOperatorsCount').textContent = fmtNum(totalOps);
+        $('sideActiveCount').textContent = fmtNum(activeCount);
+        $('sideTotalQty').textContent = fmtNum(totalQty);
+      }
+
+      function populateFilterSelects() {
+        const fill = (id, label, items) => {
+          const el = $(id);
+          const prev = el.value;
+          el.innerHTML = '<option value="">' + label + '</option>' + items.map(v =>
+            '<option value="' + escapeHtml(v) + '">' + escapeHtml(v) + '</option>'
+          ).join('');
+          if (items.includes(prev)) el.value = prev;
+        };
+
+        const stages = Array.from(new Set([...STAGE_ORDER.filter(s => state.projects.some(p => p.stage === s)), ...state.projects.map(p => p.stage)]));
+        fill('fStage', 'همه مراحل', stages);
+        fill('fDesigner', 'همه طراحان', state.operators.designer);
+        fill('fPattern', 'همه الگوسازان', state.operators.patternMaker);
+        fill('fSample', 'همه نمونه‌دوزان', state.operators.sampleMaker);
+        fill('fCutter', 'همه برشکاران', state.operators.cutter);
+        fill('fSewer', 'همه دوزندگان', state.operators.sewer);
+
+        fill('rfStage', 'همه مراحل', stages);
+        fill('rfDesigner', 'همه طراحان', state.operators.designer);
+        fill('rfPattern', 'همه الگوسازان', state.operators.patternMaker);
+        fill('rfSample', 'همه نمونه‌دوزان', state.operators.sampleMaker);
+        fill('rfCutter', 'همه برشکاران', state.operators.cutter);
+        fill('rfSewer', 'همه دوزندگان', state.operators.sewer);
+      }
+
+      // Render Overview
+      function renderOverview() {
+        const list = state.projects;
+        const total = list.length;
+        const withQty = list.filter(p => p.qty > 0);
+        const totalQty = list.reduce((s, p) => s + p.qty, 0);
+        const doneList = list.filter(p => isDoneStage(p.stage));
+        const activeList = list.filter(p => !isDoneStage(p.stage));
+        const avgQty = withQty.length ? Math.round(totalQty / withQty.length) : 0;
+        const daysList = list.map(p => p.elapsedDays).filter(d => d !== null);
+        const avgDays = daysList.length ? Math.round(daysList.reduce((a, b) => a + b, 0) / daysList.length) : null;
+
+        const kpis = [
+          {
+            label: 'کل پروژه‌ها', val: fmtNum(total), meta: fmtNum(withQty.length) + ' کد دارای تیراژ',
+            accent: '#4f46e5', soft: 'rgba(79,70,229,0.12)',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6M7 16h4"/></svg>'
+          },
+          {
+            label: 'مجموع تیراژ', val: fmtNum(totalQty), meta: 'عدد کل سفارش ثبت‌شده',
+            accent: '#0891b2', soft: 'rgba(8,145,178,0.12)',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>'
+          },
+          {
+            label: 'در حال اجرا', val: fmtNum(activeList.length), meta: fmtNum(activeList.reduce((s, p) => s + p.qty, 0)) + ' عدد در خط',
+            accent: '#d97706', soft: 'rgba(217,119,6,0.12)',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>'
+          },
+          {
+            label: 'تکمیل / پایان دوخت', val: fmtNum(doneList.length), meta: fmtNum(doneList.reduce((s, p) => s + p.qty, 0)) + ' عدد آماده',
+            accent: '#059669', soft: 'rgba(5,150,105,0.12)',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
+          },
+          {
+            label: 'میانگین تیراژ', val: fmtNum(avgQty), meta: 'عدد به ازای هر مدل',
+            accent: '#7c3aed', soft: 'rgba(124,58,237,0.12)',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>'
+          },
+          {
+            label: 'میانگین زمان', val: avgDays === null ? '—' : fmtNum(avgDays) + ' روز', meta: daysList.length ? 'بیشترین: ' + fmtNum(Math.max(...daysList)) + ' روز' : 'بدون داده زمانی',
+            accent: '#db2777', soft: 'rgba(219,39,119,0.12)',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'
+          }
+        ];
+
+        $('overviewKpis').innerHTML = kpis.map(k =>
+          '<div class="kpi-card" style="--accent:' + k.accent + ';--accent-soft:' + k.soft + ';">' +
+            '<div class="kpi-top"><span class="kpi-label">' + k.label + '</span><span class="kpi-icon">' + k.icon + '</span></div>' +
+            '<div class="kpi-value">' + k.val + '</div>' +
+            '<div class="kpi-meta">' + k.meta + '</div>' +
+          '</div>'
+        ).join('');
+
+        // Stage Table
+        const stages = computeStageSummary(list);
+        if (!stages.length) {
+          $('stageTableBody').innerHTML = '<tr><td colspan="5" class="empty-state">هیچ پروژه‌ای ثبت نشده است.</td></tr>';
+          $('stageTableFoot').innerHTML = '';
+        } else {
+          $('stageTableBody').innerHTML = stages.map(st => {
+            const color = stageInfo(st.stage).color;
+            return '<tr>' +
+              '<td>' + renderBadge(st.stage) + '</td>' +
+              '<td class="cell-num">' + fmtNum(st.count) + '</td>' +
+              '<td><div class="progress-cell"><div class="progress-track"><div class="progress-fill" style="width:' + st.pct.toFixed(1) + '%;background:' + color + ';"></div></div><span class="progress-pct">' + st.pctText + '</span></div></td>' +
+              '<td class="cell-num">' + fmtNum(st.qty) + '</td>' +
+              '<td>' + renderCodeChips(st.projects) + '</td>' +
+            '</tr>';
+          }).join('');
+          $('stageTableFoot').innerHTML = '<tr>' +
+            '<td>جمع کل</td>' +
+            '<td class="cell-num">' + fmtNum(total) + '</td>' +
+            '<td class="cell-num">۱۰۰٪</td>' +
+            '<td class="cell-num">' + fmtNum(totalQty) + '</td>' +
+            '<td></td>' +
+          '</tr>';
+        }
+
+        renderCharts(stages);
+      }
+
+      function renderCharts(stages) {
+        if (typeof Chart === 'undefined') {
+          ['chartStages', 'chartOperators', 'chartQty'].forEach(id => {
+            const box = $(id) && $(id).parentElement;
+            if (box && !box.querySelector('.empty-state')) {
+              const msg = document.createElement('div');
+              msg.className = 'empty-state';
+              msg.style.paddingTop = '90px';
+              msg.textContent = 'در حال بارگذاری کتابخانه نمودار (یا آفلاین)...';
+              box.appendChild(msg);
+            }
+          });
+          return;
+        }
+        ['chartStages', 'chartOperators', 'chartQty'].forEach(id => {
+          const box = $(id) && $(id).parentElement;
+          if (box) { const m = box.querySelector('.empty-state'); if (m) m.remove(); }
+        });
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const textColor = isDark ? '#cbd5e1' : '#334155';
+        const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.07)';
+        Chart.defaults.font.family = 'Vazirmatn, system-ui, sans-serif';
+        Chart.defaults.color = textColor;
+
+        // 1. Donut Chart - Stages
+        if (state.charts.stages) state.charts.stages.destroy();
+        state.charts.stages = new Chart($('chartStages'), {
+          type: 'doughnut',
+          data: {
+            labels: stages.map(s => s.stage),
+            datasets: [{
+              data: stages.map(s => s.count),
+              backgroundColor: stages.map(s => stageInfo(s.stage).color),
+              borderWidth: 2,
+              borderColor: isDark ? '#111827' : '#ffffff',
+              hoverOffset: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            onClick: function (evt, elements) {
+              if (!elements.length) return;
+              const clickedStage = stages[elements[0].index].stage;
+              $('fStage').value = clickedStage;
+              switchView('projects');
+              toast('فیلتر مرحله: ' + clickedStage);
+            },
+            plugins: {
+              legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14, font: { size: 12 } } },
+              tooltip: {
+                rtl: true,
+                callbacks: {
+                  label: ctx => ' ' + ctx.label + ': ' + fmtNum(ctx.parsed) + ' پروژه (' + stages[ctx.dataIndex].pctText + ')'
+                }
+              }
+            }
+          }
+        });
+
+        // 2. Bar Chart - Operators
+        const opRows = computeOperatorStats(state.chartOpRole, true, '');
+        const isQty = state.chartOpMetric === 'qty';
+        if (state.charts.operators) state.charts.operators.destroy();
+        state.charts.operators = new Chart($('chartOperators'), {
+          type: 'bar',
+          data: {
+            labels: opRows.map(o => state.chartOpRole === 'all' ? o.name + ' (' + o.roleLabel + ')' : o.name),
+            datasets: [{
+              label: isQty ? 'مجموع تیراژ' : 'تعداد پروژه',
+              data: opRows.map(o => isQty ? o.qty : o.total),
+              backgroundColor: opRows.map(o => (isQty ? o.qty : o.total) > 0 ? '#4f46e5' : (isDark ? '#334155' : '#cbd5e1')),
+              borderRadius: 7,
+              maxBarThickness: 38
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, grid: { color: gridColor }, ticks: { precision: 0 } },
+              x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                rtl: true,
+                callbacks: {
+                  label: ctx => isQty ? ' تیراژ: ' + fmtNum(ctx.parsed.y) + ' عدد' : ' تعداد: ' + fmtNum(ctx.parsed.y) + ' پروژه',
+                  afterLabel: ctx => ' کدها: ' + opRows[ctx.dataIndex].codesText
+                }
+              }
+            }
+          }
+        });
+
+        // 3. Horizontal Bar Chart - Quantities by Model
+        const sortedByQty = [...state.projects].sort((a, b) => b.qty - a.qty);
+        if (state.charts.qty) state.charts.qty.destroy();
+        state.charts.qty = new Chart($('chartQty'), {
+          type: 'bar',
+          data: {
+            labels: sortedByQty.map(p => p.code + ' — ' + (p.title.length > 26 ? p.title.slice(0, 26) + '…' : p.title)),
+            datasets: [{
+              label: 'تیراژ (عدد)',
+              data: sortedByQty.map(p => p.qty),
+              backgroundColor: sortedByQty.map(p => stageInfo(p.stage).color),
+              borderRadius: 7,
+              maxBarThickness: 28
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: function (evt, elements) {
+              if (!elements.length) return;
+              openSpecModal(sortedByQty[elements[0].index].code);
+            },
+            scales: {
+              x: { beginAtZero: true, grid: { color: gridColor } },
+              y: { grid: { display: false }, ticks: { font: { size: 11.5 } } }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                rtl: true,
+                callbacks: {
+                  label: ctx => ' تیراژ: ' + fmtNum(ctx.parsed.x) + ' عدد — ' + sortedByQty[ctx.dataIndex].stage
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // Render Projects Table
+      function getFilteredProjects(prefix) {
+        const searchEl = prefix === 'f' ? $('fSearch') : null;
+        const q = normalizeKey(searchEl ? searchEl.value : '');
+        const stage = $(prefix + 'Stage').value;
+        const designer = $(prefix + 'Designer').value;
+        const pattern = $(prefix + 'Pattern').value;
+        const sample = $(prefix + 'Sample').value;
+        const cutter = $(prefix + 'Cutter').value;
+        const sewer = $(prefix + 'Sewer').value;
+        const onlyQty = prefix === 'rf' ? $('rfOnlyWithQty').checked : false;
+
+        return state.projects.filter(p => {
+          if (stage && p.stage !== stage) return false;
+          if (designer && p.designer !== designer) return false;
+          if (pattern && p.patternMaker !== pattern) return false;
+          if (sample && p.sampleMaker !== sample) return false;
+          if (cutter && p.cutter !== cutter) return false;
+          if (sewer && p.sewer !== sewer) return false;
+          if (onlyQty && p.qty <= 0) return false;
+          if (q) {
+            const hay = normalizeKey([p.code, p.title, p.fabric, p.designer, p.patternMaker, p.sampleMaker, p.cutter, p.sewer, p.stage].join(' '));
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderProjects() {
+        const list = getFilteredProjects('f');
+        const dir = state.sortDir === 'asc' ? 1 : -1;
+        const key = state.sortKey;
+
+        list.sort((a, b) => {
+          if (key === 'code') return ((parseInt(a.code, 10) || 0) - (parseInt(b.code, 10) || 0)) * dir;
+          if (key === 'qty') return (a.qty - b.qty) * dir;
+          if (key === 'elapsedDays') return ((a.elapsedDays ?? -1) - (b.elapsedDays ?? -1)) * dir;
+          return String(a[key] || '').localeCompare(String(b[key] || ''), 'fa') * dir;
+        });
+
+        $('projectsCountLabel').textContent = 'نمایش ' + fmtNum(list.length) + ' از ' + fmtNum(state.projects.length) + ' پروژه';
+
+        if (!list.length) {
+          $('projectsTableBody').innerHTML = '<tr><td colspan="14" class="empty-state">هیچ پروژه‌ای با فیلترهای انتخاب‌شده پیدا نشد.</td></tr>';
+          $('projectsTableFoot').innerHTML = '';
+          return;
+        }
+
+        $('projectsTableBody').innerHTML = list.map(p => {
+          const daysCls = p.elapsedDays == null ? '' : (p.elapsedDays >= 28 ? 'high' : (p.elapsedDays >= 15 ? 'warn' : ''));
+          const daysHtml = p.elapsedDays == null ? '—' : '<span class="days-pill ' + daysCls + '">' + fmtNum(p.elapsedDays) + '</span>';
+          const sheetBtn = isSafeUrl(p.sheetUrl)
+            ? '<a class="btn btn-sm" href="' + escapeHtml(p.sheetUrl) + '" target="_blank" rel="noopener" title="باز کردن شیت پروژه">شیت ↗</a>'
+            : '';
+
+          return '<tr>' +
+            '<td><button type="button" class="code-chip" data-open-spec="' + escapeHtml(p.code) + '">' + escapeHtml(p.code) + '</button></td>' +
+            '<td><div class="cell-model-title">' + escapeHtml(p.title) + '</div>' + (p.fabric ? '<div class="cell-model-sub">' + escapeHtml(p.fabric) + '</div>' : '') + '</td>' +
+            '<td>' + escapeHtml(p.designer || '—') + '</td>' +
+            '<td>' + escapeHtml(p.patternMaker || '—') + '</td>' +
+            '<td>' + escapeHtml(p.sampleMaker || '—') + '</td>' +
+            '<td>' + escapeHtml(p.cutter || '—') + '</td>' +
+            '<td class="cell-date" title="' + escapeHtml(fmtDateFull(p.cutEnd)) + '">' + escapeHtml(fmtDateShort(p.cutEnd)) + '</td>' +
+            '<td class="cell-num">' + (p.qty > 0 ? fmtNum(p.qty) : '—') + '</td>' +
+            '<td>' + escapeHtml(p.sewer || '—') + '</td>' +
+            '<td class="cell-date" title="' + escapeHtml(fmtDateFull(p.sewStart)) + '">' + escapeHtml(fmtDateShort(p.sewStart)) + '</td>' +
+            '<td class="cell-date" title="' + escapeHtml(fmtDateFull(p.sewEnd)) + '">' + escapeHtml(fmtDateShort(p.sewEnd)) + '</td>' +
+            '<td>' + daysHtml + '</td>' +
+            '<td>' + renderBadge(p.stage) + '</td>' +
+            '<td><div class="flex-gap" style="flex-wrap:nowrap;"><button type="button" class="btn btn-sm btn-primary" data-open-spec="' + escapeHtml(p.code) + '">شناسنامه</button>' + sheetBtn + '</div></td>' +
+          '</tr>';
+        }).join('');
+
+        const totalQty = list.reduce((s, p) => s + p.qty, 0);
+        $('projectsTableFoot').innerHTML = '<tr>' +
+          '<td colspan="7">جمع ردیف‌های فیلترشده (' + fmtNum(list.length) + ' پروژه)</td>' +
+          '<td class="cell-num">' + fmtNum(totalQty) + '</td>' +
+          '<td colspan="6"></td>' +
+        '</tr>';
+      }
+
+      // Render Operators
+      function renderOperators() {
+        const includeZero = $('opShowZero').checked;
+        const search = $('opSearch').value;
+        const allInRole = computeOperatorStats(state.opRoleFilter, true, '');
+        const rows = computeOperatorStats(state.opRoleFilter, includeZero, search);
+
+        const activeStaff = allInRole.filter(r => r.total > 0).length;
+        const totalTasks = allInRole.reduce((s, r) => s + r.total, 0);
+        const topOp = allInRole[0];
+
+        $('operatorKpis').innerHTML = [
+          { label: 'کل افراد ثبت‌شده', val: fmtNum(allInRole.length), meta: 'در نقش انتخاب‌شده', accent: '#4f46e5', soft: 'rgba(79,70,229,0.12)' },
+          { label: 'افراد دارای پروژه', val: fmtNum(activeStaff), meta: fmtNum(allInRole.length - activeStaff) + ' نفر بدون کار فعلی', accent: '#059669', soft: 'rgba(5,150,105,0.12)' },
+          { label: 'مجموع واگذاری‌ها', val: fmtNum(totalTasks), meta: 'نفر-پروژه ثبت‌شده', accent: '#0891b2', soft: 'rgba(8,145,178,0.12)' },
+          { label: 'بیشترین حجم کار', val: topOp && topOp.total > 0 ? escapeHtml(topOp.name) : '—', meta: topOp && topOp.total > 0 ? fmtNum(topOp.total) + ' پروژه (' + topOp.roleLabel + ')' : '—', accent: '#d97706', soft: 'rgba(217,119,6,0.12)' }
+        ].map(k =>
+          '<div class="kpi-card" style="--accent:' + k.accent + ';--accent-soft:' + k.soft + ';">' +
+            '<div class="kpi-label">' + k.label + '</div>' +
+            '<div class="kpi-value" style="margin-top:6px;">' + k.val + '</div>' +
+            '<div class="kpi-meta">' + k.meta + '</div>' +
+          '</div>'
+        ).join('');
+
+        if (!rows.length) {
+          $('operatorsTableBody').innerHTML = '<tr><td colspan="8" class="empty-state">موردی برای نمایش یافت نشد.</td></tr>';
+          return;
+        }
+
+        $('operatorsTableBody').innerHTML = rows.map(o =>
+          '<tr>' +
+            '<td><span class="role-badge">' + escapeHtml(o.roleLabel) + '</span></td>' +
+            '<td style="font-weight:800;">' + escapeHtml(o.name) + '</td>' +
+            '<td class="cell-num">' + fmtNum(o.total) + '</td>' +
+            '<td class="cell-num" style="color:var(--warning);">' + fmtNum(o.active) + '</td>' +
+            '<td class="cell-num" style="color:var(--success);">' + fmtNum(o.done) + '</td>' +
+            '<td class="cell-num">' + fmtNum(o.qty) + '</td>' +
+            '<td><div class="progress-cell"><div class="progress-track"><div class="progress-fill" style="width:' + o.share.toFixed(1) + '%;"></div></div><span class="progress-pct">' + o.sharePct + '</span></div></td>' +
+            '<td>' + renderCodeChips(o.projects) + '</td>' +
+          '</tr>'
+        ).join('');
+      }
+
+      // Reports Builder
+      function initReportCols(type, mode) {
+        const defs = REPORT_COLUMNS[type] || [];
+        state.reportCols[type] = defs
+          .filter(c => mode === 'all' ? true : c.def)
+          .map(c => c.key);
+      }
+
+      function renderReportColCheckboxes() {
+        const type = state.reportType;
+        if (!state.reportCols[type] || !state.reportCols[type].length) initReportCols(type, 'default');
+        const selected = new Set(state.reportCols[type]);
+        $('repColsGrid').innerHTML = REPORT_COLUMNS[type].map(c =>
+          '<label class="check-label"><input type="checkbox" data-rep-col="' + c.key + '"' + (selected.has(c.key) ? ' checked' : '') + ' />' + escapeHtml(c.label) + '</label>'
+        ).join('');
+      }
+
+      function renderReportPreview() {
+        const type = state.reportType;
+        const isOp = type === 'operators';
+        const isStage = type === 'stages';
+        $('repFiltersWrap').style.display = (isOp || isStage) ? 'none' : 'flex';
+        $('repOpFiltersWrap').style.display = isOp ? 'flex' : 'none';
+
+        if (!state.reportCols[type] || !state.reportCols[type].length) initReportCols(type, 'default');
+        const activeCols = REPORT_COLUMNS[type].filter(c => state.reportCols[type].includes(c.key));
+
+        let rows = [];
+        if (type === 'projects' || type === 'timeline') rows = getFilteredProjects('rf');
+        else if (type === 'operators') rows = computeOperatorStats($('rfOpRole').value, $('rfOpShowZero').checked, '');
+        else if (type === 'stages') rows = computeStageSummary(state.projects);
+
+        const title = $('repTitleInput').value.trim() || REPORT_DEFAULT_TITLES[type];
+        const note = $('repNoteInput').value.trim() || 'سیستم کنترل و مدیریت تولید پوشاک';
+        const nowStr = new Date().toLocaleDateString('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' }) + ' — ساعت ' + formatTimeFa();
+
+        $('repPreviewTitle').textContent = title;
+        $('repPreviewNote').textContent = note;
+        $('repPreviewMeta').innerHTML = '<div>تاریخ تهیه: ' + escapeHtml(nowStr) + '</div><div>تعداد ردیف: ' + fmtNum(rows.length) + '</div>';
+
+        const headers = activeCols.map(c => c.label);
+        $('repThead').innerHTML = '<tr>' + headers.map(h => '<th>' + escapeHtml(h) + '</th>').join('') + '</tr>';
+
+        const plainRows = rows.map(r => activeCols.map(c => {
+          const v = r[c.key];
+          if (c.numeric) return Number(v) || 0;
+          if (c.avgNumeric) return v === null || v === undefined ? '' : v;
+          if (c.key.includes('End') || c.key.includes('Start') || c.key.includes('Date') || c.key === 'managerApproved' || c.key === 'sentToCut') {
+            return v ? fmtDateShort(v) : '';
+          }
+          return v == null ? '' : String(v);
+        }));
+
+        if (!rows.length) {
+          $('repTbody').innerHTML = '<tr><td colspan="' + Math.max(1, activeCols.length) + '" class="empty-state">داده‌ای برای نمایش در گزارش وجود ندارد.</td></tr>';
+          $('repTfoot').innerHTML = '';
+          state.lastRenderedReport = { headers, rows: [], foot: [] };
+          return;
+        }
+
+        $('repTbody').innerHTML = rows.map(r => '<tr>' + activeCols.map(c => {
+          const v = r[c.key];
+          if (c.key === 'stage') return '<td>' + renderBadge(v) + '</td>';
+          if (c.numeric) return '<td class="cell-num">' + fmtNum(v) + '</td>';
+          if (c.avgNumeric) return '<td class="cell-num">' + (v == null ? '—' : fmtNum(v)) + '</td>';
+          if (c.key.includes('End') || c.key.includes('Start') || c.key.includes('Date') || c.key === 'managerApproved' || c.key === 'sentToCut') {
+            return '<td class="cell-date">' + escapeHtml(fmtDateShort(v)) + '</td>';
+          }
+          return '<td>' + escapeHtml(v || '—') + '</td>';
+        }).join('') + '</tr>').join('');
+
+        const foot = activeCols.map((c, idx) => {
+          if (idx === 0) return 'جمع کل / خلاصه';
+          if (c.numeric) return rows.reduce((s, r) => s + (Number(r[c.key]) || 0), 0);
+          if (c.avgNumeric) {
+            const nums = rows.map(r => r[c.key]).filter(x => x !== null && x !== undefined);
+            return nums.length ? 'میانگین ' + Math.round(nums.reduce((a, b) => a + b, 0) / nums.length) : '';
+          }
+          return '';
+        });
+
+        $('repTfoot').innerHTML = '<tr>' + activeCols.map((c, idx) => {
+          if (idx === 0) return '<td>جمع کل</td>';
+          if (c.numeric) return '<td class="cell-num">' + fmtNum(foot[idx]) + '</td>';
+          if (c.avgNumeric && foot[idx]) return '<td class="cell-num">' + escapeHtml(String(foot[idx])) + '</td>';
+          return '<td></td>';
+        }).join('') + '</tr>';
+
+        state.lastRenderedReport = { headers, rows: plainRows, foot };
+      }
+
+      // CSV / TSV Export
+      function csvEscape(v) {
+        const s = String(v == null ? '' : v);
+        if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+        return s;
+      }
+
+      function downloadCsv(filename, headers, rows, foot) {
+        const lines = [headers.map(csvEscape).join(',')];
+        rows.forEach(r => lines.push(r.map(csvEscape).join(',')));
+        if (foot && foot.length) lines.push(foot.map(csvEscape).join(','));
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      }
+
+      function parseCsvText(text) {
+        const clean = text.replace(/^\uFEFF/, '');
+        const rows = [];
+        let row = [];
+        let cell = '';
+        let inQuotes = false;
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i];
+          const next = clean[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') { cell += '"'; i++; }
+            else if (ch === '"') inQuotes = false;
+            else cell += ch;
+          } else {
+            if (ch === '"') inQuotes = true;
+            else if (ch === ',') { row.push(cell); cell = ''; }
+            else if (ch === '\r' && next === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; i++; }
+            else if (ch === '\n' || ch === '\r') { row.push(cell); rows.push(row); row = []; cell = ''; }
+            else cell += ch;
+          }
+        }
+        if (cell.length || row.length) { row.push(cell); rows.push(row); }
+        return rows.filter(r => r.some(c => c.trim() !== ''));
+      }
+
+      // Spec Modal
+      function openSpecModal(code) {
+        const p = state.projects.find(x => x.code === String(code));
+        if (!p) return;
+
+        $('specCodeBadge').textContent = 'شناسنامه پروژه • کد ' + p.code;
+        $('specTitle').textContent = p.title;
+        const linkEl = $('specSheetLink');
+        if (isSafeUrl(p.sheetUrl)) {
+          linkEl.href = p.sheetUrl;
+          linkEl.style.display = 'inline-flex';
+        } else {
+          linkEl.style.display = 'none';
+        }
+
+        const milestones = [
+          { name: 'شروع الگوسازی', val: p.patternStart, stageMatch: 'الگو سازی' },
+          { name: 'پایان الگوسازی', val: p.patternEnd, stageMatch: 'الگو سازی' },
+          { name: 'شروع نمونه‌دوزی', val: p.sampleStart, stageMatch: 'نمونه دوزی' },
+          { name: 'پایان نمونه‌دوزی', val: p.sampleEnd, stageMatch: 'نمونه دوزی' },
+          { name: 'تأیید مدیر', val: p.managerApproved, stageMatch: 'تایید مدیر' },
+          { name: 'ارسال به برش', val: p.sentToCut, stageMatch: 'ارسال به برش' },
+          { name: 'سفارش خرجکار', val: p.trimOrderDate },
+          { name: 'دریافت خرجکار', val: p.trimReceiveDate },
+          { name: 'پایان برش', val: p.cutEnd, stageMatch: 'آماده دوخت' },
+          { name: 'شروع دوخت', val: p.sewStart, stageMatch: 'در حال دوخت' },
+          { name: 'استاندارد پایان دوخت', val: p.stdSewEnd },
+          { name: 'پایان دوخت', val: p.sewEnd, stageMatch: 'پایان دوخت' },
+          { name: 'ارسال سررگالی', val: p.serregaliDate },
+          { name: 'شروع بسته‌بندی', val: p.packStart, stageMatch: 'در حال بسته‌بندی' },
+          { name: 'پایان بسته‌بندی', val: p.packEnd, stageMatch: 'پایان بسته‌بندی' },
+          { name: 'ارسال به انبار', val: p.warehouseDate, stageMatch: 'ارسال به انبار' }
+        ];
+
+        const colorsHtml = p.colors && p.colors.length
+          ? '<div class="swatch-list">' + p.colors.map(c => {
+              const name = typeof c === 'object' ? (c.name || '') : String(c);
+              const cQty = typeof c === 'object' && c.qty ? ' (' + fmtNum(c.qty) + ')' : '';
+              const hex = COLOR_MAP[cleanPersian(name)] || '#94a3b8';
+              return '<span class="swatch-pill"><span class="swatch-dot" style="background:' + hex + ';"></span>' + escapeHtml(name + cQty) + '</span>';
+            }).join('') + '</div>'
+          : '<div style="font-size:12.5px;color:var(--text-muted);">جزئیات رنگ‌بندی در شیت اختصاصی پروژه ثبت شده است.</div>';
+
+        const trimsHtml = p.trims && p.trims.length
+          ? '<div class="table-wrap"><table class="data-table" style="min-width:0;"><thead><tr><th>نوع خرجکار</th><th>مقدار</th><th>واحد</th></tr></thead><tbody>' +
+              p.trims.map(t => '<tr><td>' + escapeHtml(t.name || '—') + '</td><td class="cell-num">' + escapeHtml(t.qty ?? '—') + '</td><td>' + escapeHtml(t.unit || '—') + '</td></tr>').join('') +
+            '</tbody></table></div>'
+          : '<div style="font-size:12.5px;color:var(--text-muted);">لیست خرجکار در شیت اختصاصی پروژه ثبت شده است.</div>';
+
+        $('specBody').innerHTML =
+          '<div class="spec-meta-grid">' +
+            '<div class="spec-meta-box"><div class="spec-meta-label">مرحله فعلی</div><div class="spec-meta-val" style="margin-top:4px;">' + renderBadge(p.stage) + '</div></div>' +
+            '<div class="spec-meta-box"><div class="spec-meta-label">تیراژ کل</div><div class="spec-meta-val">' + (p.qty > 0 ? fmtNum(p.qty) + ' عدد' : 'ثبت نشده') + '</div></div>' +
+            '<div class="spec-meta-box"><div class="spec-meta-label">جنس پارچه / سایزبندی</div><div class="spec-meta-val">' + escapeHtml((p.fabric || '—') + (p.sizes ? ' • سایز ' + p.sizes : '')) + '</div></div>' +
+            '<div class="spec-meta-box"><div class="spec-meta-label">زمان سپری‌شده</div><div class="spec-meta-val">' + (p.elapsedDays == null ? '—' : fmtNum(p.elapsedDays) + ' روز') + (p.timeStatus ? '<div style="font-size:11px;font-weight:500;color:var(--text-muted);">' + escapeHtml(p.timeStatus) + '</div>' : '') + '</div></div>' +
+          '</div>' +
+
+          '<div class="spec-section-title">تیم اجرایی پروژه</div>' +
+          '<div class="team-grid">' +
+            ROLES.map(r => '<div class="team-box"><div class="team-role">' + r.label + '</div><div class="team-name">' + escapeHtml(p[r.key] || '—') + '</div></div>').join('') +
+          '</div>' +
+
+          '<div class="spec-section-title">تایم‌لاین مراحل و تاریخ‌ها</div>' +
+          '<div class="timeline-grid">' +
+            milestones.map(m => {
+              const cls = m.stageMatch === p.stage && m.val ? 'current' : (m.val ? 'done' : '');
+              return '<div class="tl-item ' + cls + '"><div class="tl-name">' + escapeHtml(m.name) + '</div><div class="tl-date">' + escapeHtml(fmtDateFull(m.val)) + '</div></div>';
+            }).join('') +
+          '</div>' +
+
+          '<div class="spec-two-col">' +
+            '<div><div class="spec-section-title">رنگ‌بندی</div>' + colorsHtml + '</div>' +
+            '<div><div class="spec-section-title">جدول خرجکار</div>' + trimsHtml + '</div>' +
+          '</div>';
+
+        $('specModal').classList.add('open');
+      }
+
+      function closeSpecModal() {
+        $('specModal').classList.remove('open');
+      }
+
+      // Navigation & Theme
+      function switchView(view) {
+        if (!VIEW_META[view]) return;
+        state.currentView = view;
+        document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+        $('pageHeading').textContent = VIEW_META[view].title;
+        closeSidebar();
+        if (view === 'projects') renderProjects();
+        if (view === 'operators') renderOperators();
+        if (view === 'reports') renderReportPreview();
+        if (view === 'overview') renderOverview();
+      }
+
+      function closeSidebar() {
+        $('sidebar').classList.remove('open');
+        $('sidebarBackdrop').classList.remove('open');
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem(STORAGE_KEYS.theme, theme);
+        $('iconTheme').innerHTML = theme === 'dark'
+          ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+          : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+        if (state.projects.length && state.currentView === 'overview') {
+          renderCharts(computeStageSummary(state.projects));
+        }
+      }
+
+      function applyAutoRefresh(ms) {
+        if (state.autoRefreshTimer) {
+          clearInterval(state.autoRefreshTimer);
+          state.autoRefreshTimer = null;
+        }
+        const num = Number(ms) || 0;
+        localStorage.setItem(STORAGE_KEYS.autoRefresh, String(num));
+        $('autoRefreshSelect').value = String(num);
+        if (num >= 60000) {
+          state.autoRefreshTimer = setInterval(() => fetchLiveData(false, false), num);
+        }
+      }
+
+      function renderAll() {
+        renderSidebarCounts();
+        renderOverview();
+        renderProjects();
+        renderOperators();
+        renderReportPreview();
+      }
+
+      // Bind Events
+      function bindEvents() {
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchView(btn.dataset.view));
+        });
+        document.addEventListener('click', (e) => {
+          const specBtn = e.target.closest('[data-open-spec]');
+          if (specBtn) { openSpecModal(specBtn.dataset.openSpec); return; }
+          const gotoBtn = e.target.closest('[data-goto]');
+          if (gotoBtn) { switchView(gotoBtn.dataset.goto); return; }
+        });
+
+        $('menuToggle').addEventListener('click', () => {
+          $('sidebar').classList.add('open');
+          $('sidebarBackdrop').classList.add('open');
+        });
+        $('sidebarClose').addEventListener('click', closeSidebar);
+        $('sidebarBackdrop').addEventListener('click', closeSidebar);
+        $('alertClose').addEventListener('click', hideBanner);
+
+        $('btnRefresh').addEventListener('click', () => fetchLiveData(false, false));
+        $('btnSyncAll').addEventListener('click', () => fetchLiveData(true, false));
+        $('btnTheme').addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-theme');
+          applyTheme(cur === 'dark' ? 'light' : 'dark');
+        });
+
+        // Overview chart toggles
+        $('chartOpRoleGroup').addEventListener('click', (e) => {
+          const b = e.target.closest('.pill-btn');
+          if (!b) return;
+          state.chartOpRole = b.dataset.role;
+          $('chartOpRoleGroup').querySelectorAll('.pill-btn').forEach(x => x.classList.toggle('active', x === b));
+          renderCharts(computeStageSummary(state.projects));
+        });
+        $('chartOpMetricGroup').addEventListener('click', (e) => {
+          const b = e.target.closest('.pill-btn');
+          if (!b) return;
+          state.chartOpMetric = b.dataset.metric;
+          $('chartOpMetricGroup').querySelectorAll('.pill-btn').forEach(x => x.classList.toggle('active', x === b));
+          renderCharts(computeStageSummary(state.projects));
+        });
+
+        // Projects filters & sorting
+        ['fSearch', 'fStage', 'fDesigner', 'fPattern', 'fSample', 'fCutter', 'fSewer'].forEach(id => {
+          $(id).addEventListener(id === 'fSearch' ? 'input' : 'change', renderProjects);
+        });
+        $('btnResetProjFilters').addEventListener('click', () => {
+          ['fSearch', 'fStage', 'fDesigner', 'fPattern', 'fSample', 'fCutter', 'fSewer'].forEach(id => $(id).value = '');
+          renderProjects();
+        });
+        $('btnQuickCsv').addEventListener('click', () => {
+          const list = getFilteredProjects('f');
+          const cols = REPORT_COLUMNS.projects;
+          const headers = cols.map(c => c.label);
+          const rows = list.map(p => cols.map(c => c.numeric ? p[c.key] : (p[c.key] ?? '')));
+          downloadCsv('projects-report.csv', headers, rows);
+          toast('فایل اکسل (CSV) پروژه‌ها دانلود شد.', 'success');
+        });
+        document.querySelectorAll('#projectsTable th.sortable').forEach(th => {
+          th.addEventListener('click', () => {
+            const k = th.dataset.sort;
+            if (state.sortKey === k) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+            else { state.sortKey = k; state.sortDir = 'asc'; }
+            document.querySelectorAll('#projectsTable th.sortable').forEach(x => {
+              x.classList.toggle('sorted', x === th);
+              x.querySelector('.sort-arrow').textContent = x === th ? (state.sortDir === 'asc' ? '▲' : '▼') : '';
+            });
+            renderProjects();
+          });
+        });
+
+        // Operators controls
+        $('opRoleTabs').addEventListener('click', (e) => {
+          const b = e.target.closest('.pill-btn');
+          if (!b) return;
+          state.opRoleFilter = b.dataset.role;
+          $('opRoleTabs').querySelectorAll('.pill-btn').forEach(x => x.classList.toggle('active', x === b));
+          renderOperators();
+        });
+        $('opSearch').addEventListener('input', renderOperators);
+        $('opShowZero').addEventListener('change', renderOperators);
+
+        // Reports controls
+        $('repType').addEventListener('change', () => {
+          state.reportType = $('repType').value;
+          $('repTitleInput').value = REPORT_DEFAULT_TITLES[state.reportType];
+          renderReportColCheckboxes();
+          renderReportPreview();
+        });
+        ['repTitleInput', 'repNoteInput'].forEach(id => $(id).addEventListener('input', renderReportPreview));
+        ['rfStage', 'rfDesigner', 'rfPattern', 'rfSample', 'rfCutter', 'rfSewer', 'rfOnlyWithQty', 'rfOpRole', 'rfOpShowZero'].forEach(id => {
+          $(id).addEventListener('change', renderReportPreview);
+        });
+        $('repColsGrid').addEventListener('change', () => {
+          const checked = Array.from($('repColsGrid').querySelectorAll('input:checked')).map(i => i.dataset.repCol);
+          if (!checked.length) { toast('حداقل یک ستون باید انتخاب باشد.', 'warn'); renderReportColCheckboxes(); return; }
+          state.reportCols[state.reportType] = checked;
+          renderReportPreview();
+        });
+        $('btnColsAll').addEventListener('click', () => {
+          initReportCols(state.reportType, 'all');
+          renderReportColCheckboxes();
+          renderReportPreview();
+        });
+        $('btnColsDefault').addEventListener('click', () => {
+          initReportCols(state.reportType, 'default');
+          renderReportColCheckboxes();
+          renderReportPreview();
+        });
+        $('btnExportReportCsv').addEventListener('click', () => {
+          const r = state.lastRenderedReport;
+          downloadCsv('report-' + state.reportType + '.csv', r.headers, r.rows, r.foot);
+          toast('گزارش CSV فارسی آماده و دانلود شد.', 'success');
+        });
+        $('btnCopyTsv').addEventListener('click', async () => {
+          const r = state.lastRenderedReport;
+          const lines = [r.headers.join('\t'), ...r.rows.map(x => x.join('\t'))];
+          if (r.foot.length) lines.push(r.foot.join('\t'));
+          try {
+            await navigator.clipboard.writeText(lines.join('\n'));
+            toast('جدول کپی شد؛ می‌توانید مستقیم در Excel یا Sheets پیست کنید.', 'success');
+          } catch (e) {
+            toast('دسترسی کلیپ‌بورد مسدود است.', 'error');
+          }
+        });
+        $('btnPrintReport').addEventListener('click', () => {
+          document.body.classList.remove('printing-modal');
+          window.print();
+        });
+
+        // Modal controls
+        $('btnCloseSpec').addEventListener('click', closeSpecModal);
+        $('specModal').addEventListener('click', (e) => { if (e.target === $('specModal')) closeSpecModal(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSpecModal(); });
+        $('btnPrintSpec').addEventListener('click', () => {
+          document.body.classList.add('printing-modal');
+          window.print();
+          setTimeout(() => document.body.classList.remove('printing-modal'), 500);
+        });
+
+        // Settings controls
+        $('btnSaveUrl').addEventListener('click', () => {
+          const val = $('scriptUrlInput').value.trim();
+          if (!isSafeUrl(val)) { toast('نشانی واردشده معتبر نیست.', 'error'); return; }
+          if (val === GOOGLE_SCRIPT_URL) localStorage.removeItem(STORAGE_KEYS.urlOverride);
+          else localStorage.setItem(STORAGE_KEYS.urlOverride, val);
+          fetchLiveData(false, false);
+        });
+        $('btnTestUrl').addEventListener('click', () => {
+          const val = $('scriptUrlInput').value.trim();
+          if (isSafeUrl(val) && val !== getActiveScriptUrl()) {
+            localStorage.setItem(STORAGE_KEYS.urlOverride, val);
+          }
+          fetchLiveData(false, true);
+        });
+        $('btnRestoreDefaultUrl').addEventListener('click', () => {
+          localStorage.removeItem(STORAGE_KEYS.urlOverride);
+          $('scriptUrlInput').value = GOOGLE_SCRIPT_URL;
+          toast('لینک پیش‌فرض فایل بازگردانی شد.', 'success');
+          fetchLiveData(false, false);
+        });
+        $('autoRefreshSelect').addEventListener('change', (e) => applyAutoRefresh(e.target.value));
+
+        $('btnExportJson').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), projects: state.projects, operators: state.operators }, null, 2)], { type: 'application/json;charset=utf-8;' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'production-backup.json';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          toast('فایل پشتیبان JSON دانلود شد.', 'success');
+        });
+        $('btnClearCache').addEventListener('click', () => {
+          localStorage.removeItem(STORAGE_KEYS.cache);
+          toast('کش محلی پاک شد. در حال دریافت مجدد...', 'warn');
+          fetchLiveData(false, false);
+        });
+        $('fileImport').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const txt = String(reader.result || '');
+              const parsed = file.name.toLowerCase().endsWith('.json')
+                ? parseRemotePayload(JSON.parse(txt))
+                : parseRemotePayload(parseCsvText(txt));
+              state.projects = parsed.projects;
+              state.operators = parsed.operators;
+              state.sourceMode = 'manual';
+              state.lastUpdated = new Date().toISOString();
+              updateStatusUI('cache', 'فایل دستی', 'داده بارگذاری‌شده از فایل: ' + file.name);
+              populateFilterSelects();
+              renderAll();
+              hideBanner();
+              toast(fmtNum(state.projects.length) + ' پروژه از فایل درون‌ریزی شد.', 'success');
+            } catch (err) {
+              toast('خطا در خواندن فایل: ' + err.message, 'error');
+            }
+            e.target.value = '';
+          };
+          reader.readAsText(file, 'UTF-8');
+        });
+        $('btnCopyGas').addEventListener('click', async () => {
+          const code = $('gas-code-template').textContent.trim();
+          try {
+            await navigator.clipboard.writeText(code);
+            toast('کد Google Apps Script کپی شد.', 'success');
+          } catch (e) {
+            toast('کپی خودکار مجاز نبود؛ متن را دستی انتخاب و کپی کنید.', 'warn');
+          }
+        });
+      }
+
+      // Bootstrap
+      function init() {
+        applyTheme(localStorage.getItem(STORAGE_KEYS.theme) || 'light');
+        $('scriptUrlInput').value = getActiveScriptUrl();
+        $('gasCodeDisplay').textContent = $('gas-code-template').textContent.trim();
+        $('repTitleInput').value = REPORT_DEFAULT_TITLES.projects;
+        renderReportColCheckboxes();
+
+        // Hydrate immediately from cache (matching active URL) or baseline snapshot
+        const activeUrl = getActiveScriptUrl();
+        let hydratedFromCache = false;
+        try {
+          const cached = JSON.parse(localStorage.getItem(STORAGE_KEYS.cache) || 'null');
+          if (cached && cached.url === activeUrl && Array.isArray(cached.projects) && cached.projects.length) {
+            state.projects = cached.projects;
+            state.operators = cached.operators || mergeOperators(null, cached.projects);
+            state.spreadsheetUrl = cached.spreadsheetUrl || '';
+            state.lastUpdated = cached.savedAt || null;
+            state.sourceMode = 'cache';
+            hydratedFromCache = true;
+          }
+        } catch (e) { /* ignore invalid cache */ }
+
+        if (!hydratedFromCache) {
+          state.projects = FALLBACK_PROJECTS.map(p => buildProject(p, '', { found: false })).filter(Boolean);
+          state.operators = mergeOperators(BASE_OPERATORS, state.projects);
+          state.sourceMode = 'fallback';
+        }
+
+        populateFilterSelects();
+        bindEvents();
+        renderAll();
+        applyAutoRefresh(localStorage.getItem(STORAGE_KEYS.autoRefresh) || '0');
+
+        // Immediately sync live data when DOM is ready (do not block on slow fonts/CDNs)
+        fetchLiveData(false, false);
+        window.addEventListener('load', () => {
+          if (state.currentView === 'overview' && !state.charts.stages) {
+            renderCharts(computeStageSummary(state.projects));
+          }
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
