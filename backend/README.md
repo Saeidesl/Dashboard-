@@ -17,7 +17,7 @@ Deployment is deliberately manual and protected; a push or merge to `main` does 
 1. Open **Actions → Sync and deploy Dashboard backend to Google Apps Script**.
 2. Select `push_only` to transfer source without changing the Web App deployment, or `push_and_deploy` to transfer and publish.
 3. Enable `confirm_production_action`.
-4. For `push_and_deploy`, the repository variable `ALLOW_APPS_SCRIPT_DEPLOY` must be set to `true`.
+4. For `push_and_deploy`, the explicit `confirm_production_action` confirmation and the required Script/Deployment secrets are sufficient; the workflow will no longer silently skip because of an additional repository variable.
 5. Check every workflow step and its final conclusion before treating the operation as successful.
 
 The existing Web App deployment ID is reused, so its `/exec` URL remains unchanged.
@@ -29,7 +29,6 @@ Repository **Settings → Secrets and variables → Actions**:
 - Secret `CLASP_CREDENTIALS`: complete valid contents of the clasp `.clasprc.json` file. The workflow accepts supported clasp v3 and legacy credential layouts and normalizes them without printing secret values.
 - Secret `GAS_SCRIPT_ID`: Script ID of the Dashboard Apps Script project.
 - Secret `GAS_DEPLOYMENT_ID`: existing Web App deployment ID whose URL is configured in the frontend.
-- Variable `ALLOW_APPS_SCRIPT_DEPLOY`: set to the string `true` only when an explicit Web App deployment is authorized; otherwise leave unset or set to `false`.
 
 The GitHub secret values are write-only. If a workflow reports invalid JSON, replace `CLASP_CREDENTIALS` with the complete original file contents; do not paste tokens into issues, pull requests, or chat.
 
